@@ -26,6 +26,6 @@
   "ai": { "binding": "AI" },
   // Id клиента Google для входа через Google (не секрет). Без него кнопка «Войти через Google» не показывается.
   // Получить: console.cloud.google.com → OAuth client → Authorized JavaScript origins = ваш домен.
-  "vars": { "GOOGLE_CLIENT_ID": "" },
+  "vars": { "GOOGLE_CLIENT_ID": "334994016965-5bnd8qqt4e8lii78kgm105885d6uo6um.apps.googleusercontent.com" },
   "observability": { "enabled": true }
 }
