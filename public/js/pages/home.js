@@ -24,7 +24,7 @@ const art = (id) =>
 const tile = (c, selected) =>
   `<button class="cat" data-cat="${c.id}" aria-pressed="${c.id === selected}">${art(c.id)}${esc(label(c))}</button>`;
 
-export default function home({ root, alive, onLeave, restored }) {
+export default function home({ root, alive, onLeave, restored, go }) {
   const city = store.get('city', '');
   const cat = cache?.cat ?? '';
   if (!restored || !cache || cache.city !== city) cache = { city, cat, state: { items: [], next: 0 } };
@@ -38,7 +38,13 @@ export default function home({ root, alive, onLeave, restored }) {
       ${main.map((c) => tile(c, cat)).join('')}
       <button class="cat" data-more aria-haspopup="dialog" aria-current="${hidden(cat)}">${art('other')}${esc(label(CATEGORIES.find((c) => c.id === 'other')))}</button>
     </div>
-    <a class="ask" href="/assistant">${icon('bot')}<span><strong>${esc(t('aiTitle'))}</strong><small>${esc(t('aiTeaser'))}</small></span>${icon('next')}</a>
+    <form class="ask">
+      <a class="ask-head" href="/assistant"><img src="/img/logo.webp" alt="" width="48" height="48"><span><strong>${esc(t('aiTitle'))}</strong><small>${esc(t('aiTeaser'))}</small></span></a>
+      <div class="ask-field">
+        <input name="q" maxlength="200" autocomplete="off" enterkeyhint="search" placeholder="${esc(t('aiHome'))}" aria-label="${esc(t('aiInput'))}">
+        <button class="ai-send" aria-label="${esc(t('aiFind'))}">${icon('send')}</button>
+      </div>
+    </form>
     <section class="seen" hidden></section>
     <div class="feed-head"><h1></h1><span></span></div>
     <div class="feed"></div>`;
@@ -73,6 +79,13 @@ export default function home({ root, alive, onLeave, restored }) {
   // при выбранной категории недавние только мешали бы
   const recent = $('.seen', root);
   seenStrip(recent, () => alive() && !cache.cat);
+
+  // просьбу можно написать прямо на главной: чат откроется уже с ответом
+  $('.ask', root).onsubmit = (e) => {
+    e.preventDefault();
+    const text = e.target.elements.q.value.trim();
+    go(text ? `/assistant?q=${encodeURIComponent(text)}` : '/assistant');
+  };
 
   const cats = $('.cats', root);
   // Повторное нажатие на выбранную категорию снимает фильтр.

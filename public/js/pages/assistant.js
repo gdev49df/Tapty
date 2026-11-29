@@ -3,13 +3,15 @@
 import { api } from '../api.js';
 import { CATEGORIES } from '../catalog.js';
 import { icon } from '../icons.js';
-import { label, lang, t } from '../i18n.js';
+import { foundAds, label, lang, t } from '../i18n.js';
 import { store } from '../store.js';
 import { $, $$, cardHtml, cityName, errorText, esc, money } from '../ui.js';
 
 const fill = (key, n) => t(key).replace('{n}', n);
 // Столько объявлений приходит самое большее.
 const MOST = 24;
+// Готовые просьбы на пустом экране: картинка категории и текст.
+const IDEAS = [['gadgets', 'aiTry1'], ['home_garden', 'aiTry2'], ['kids', 'aiTry3'], ['transport', 'aiTry4']];
 // Приветствие и благодарность не требуют ни поиска, ни нейросети.
 const SMALL_TALK = [
   ['aiHi', /^(?:привет(?:ик)?|здравствуй(?:те)?|добрый (?:день|вечер)|доброе утро|салам|салем|сәлем(?:етсіз бе)?|hi|hello)[\s!.,)]*$/i],
@@ -43,32 +45,44 @@ const conditions = (f) =>
     f.sort && ['sort', t(f.sort === 'cheap' ? 'sortCheap' : 'sortExpensive')],
   ].filter(Boolean);
 
+// Быстрые уточнения над полем ввода: применяются сразу, без нейросети.
+function quick(f, items) {
+  const options = [];
+  if (f.sort !== 'cheap' && items.length > 1) options.push(['aiQCheap', { sort: 'cheap' }]);
+  // пустой ответ чаще всего лечится поиском по всей стране
+  if (f.city && conditions({ ...f, city: '', sort: '' }).length) options[items.length ? 'push' : 'unshift'](['allKz', { city: '' }]);
+  if (!f.type && f.cond !== 'new') options.push(['aiQNew', { cond: 'new' }]);
+  if (!f.type && f.cond !== 'used') options.push(['aiQUsed', { cond: 'used' }]);
+  return options.slice(0, 3);
+}
+
 // Тексты собираются при показе, чтобы смена языка действовала и на прежние ответы.
 function words(m) {
-  if (m.kind === 'fail') return `${t('aiFail')} ${errorText(m.error)}`;
-  if (m.kind !== 'result') return t(m.kind);
+  if (m.kind === 'fail') return [`${t('aiFail')} ${errorText(m.error)}`];
+  if (m.kind !== 'result') return [t(m.kind)];
   const { items, relaxed, ai } = m;
   const lines = [];
   if (relaxed.length) lines.push(`${t('aiNoExact')} ${relaxed.map((r) => t(`ai_${r}`)).join(', ')}.`);
-  lines.push(items.length ? fill(items.length < MOST ? 'aiCount' : 'aiTop', items.length) : t('aiNothing'));
-  if (ai === false) lines.push(t('aiBasic'));
-  return lines.join('\n');
+  lines.push(!items.length ? t('aiNothing') : items.length < MOST ? foundAds(items.length) : t('aiTop'));
+  return [lines.join('\n'), ai === false ? t('aiBasic') : ''];
 }
 
-const bubble = (text, mine) => `<div class="msg${mine ? ' mine' : ''}"><p>${esc(text)}</p></div>`;
+const face = '<img class="ai-ava" src="/img/logo.webp" alt="" width="32" height="32">';
+const mineHtml = (text) => `<div class="msg mine"><p>${esc(text)}</p></div>`;
+const botHtml = ([text, note]) => `<div class="ai-row">${face}<div class="msg"><p>${esc(text)}</p>${note ? `<small>${esc(note)}</small>` : ''}</div></div>`;
 
 // Сначала немного объявлений, чтобы ответ помещался на экране.
 const firstShown = () => (matchMedia('(min-width: 640px)').matches ? 6 : 4);
 
 function messageHtml(m, i) {
-  if (m.mine) return bubble(m.drop ? fill('aiDropped', m.drop) : m.text, true);
+  if (m.mine) return mineHtml(m.drop ? fill('aiDropped', m.drop) : m.text);
   const items = m.items || [];
   const rest = items.length - m.shown;
   return `<div class="ai-reply" data-at="${i}">
-    ${bubble(words(m))}
+    ${botHtml(words(m))}
     <div class="ai-chips"></div>
     ${items.length ? `<div class="grid">${items.slice(0, m.shown).map(cardHtml).join('')}</div>` : ''}
-    ${rest > 0 ? `<button type="button" class="btn ghost small" data-show>${esc(fill('aiShowMore', rest))}</button>` : ''}
+    ${rest > 0 ? `<button type="button" class="btn ghost wide" data-show>${esc(fill('aiShowMore', rest))}</button>` : ''}
   </div>`;
 }
 
@@ -81,27 +95,43 @@ export default function assistant({ root, query, alive, back, restored, onLeave 
   root.innerHTML = `
     <div class="chat ai-chat">
       <div class="chat-top">
-        <div class="chat-head">
-          <div class="page-head"><button class="icon-btn" data-back aria-label="${esc(t('back'))}">${icon('back')}</button><h1>${esc(t('aiTitle'))}</h1></div>
-          <button class="icon-btn" data-again aria-label="${esc(t('aiAgain'))}" title="${esc(t('aiAgain'))}">${icon('refresh')}</button>
+        <div class="ai-head">
+          <button class="icon-btn" data-back aria-label="${esc(t('back'))}">${icon('back')}</button>
+          <img src="/img/logo.webp" alt="" width="40" height="40">
+          <div><h1>${esc(t('aiTitle'))}</h1><p data-status></p></div>
+          <button class="ai-new" data-again aria-label="${esc(t('aiAgain'))}" title="${esc(t('aiAgain'))}">${icon('refresh')}<span>${esc(t('aiAgainShort'))}</span></button>
         </div>
       </div>
       <div class="messages" role="log" aria-live="polite">
-        ${bubble(t('aiHello'))}
-        <p class="ai-note">${esc(t('aiNote'))}</p>
-        <div class="quick ai-tries">${['aiTry1', 'aiTry2', 'aiTry3'].map((k) => `<button type="button" data-try>${esc(t(k))}</button>`).join('')}</div>
+        <div class="ai-welcome">
+          <img src="/img/logo-big.webp" alt="" width="112" height="112">
+          <h2>${esc(t('aiWelcome'))}</h2>
+          <p>${esc(t('aiHello'))}</p>
+          <div class="ai-ideas">${IDEAS.map(
+            ([art, key]) => `<button type="button" data-try><img src="/img/cat/${art}.webp" alt="" width="48" height="48"><span>${esc(t(key))}</span></button>`
+          ).join('')}</div>
+        </div>
         <div class="ai-talk"></div>
       </div>
-      <form class="composer">
-        <textarea class="input" rows="1" maxlength="200" enterkeyhint="send" aria-label="${esc(t('aiInput'))}"></textarea>
-        <button class="btn" aria-label="${esc(t('sendMessage'))}">${icon('send')}</button>
-      </form>
+      <div class="ai-bar">
+        <button type="button" class="ai-down" aria-label="${esc(t('aiDown'))}" hidden>${icon('down')}</button>
+        <div class="ai-quick" role="group" aria-label="${esc(t('aiQuick'))}"></div>
+        <form class="ai-composer">
+          <textarea rows="1" maxlength="200" enterkeyhint="send" aria-label="${esc(t('aiInput'))}"></textarea>
+          <button class="ai-send" aria-label="${esc(t('sendMessage'))}">${icon('send')}</button>
+        </form>
+        <p class="ai-note">${esc(t('aiNote'))}</p>
+      </div>
     </div>`;
   $('[data-back]', root).onclick = back;
   const list = $('.ai-talk', root);
-  const form = $('.composer', root);
+  const form = $('.ai-composer', root);
   const input = $('textarea', form);
-  const send = $('.btn', form);
+  const send = $('.ai-send', form);
+  const quickRow = $('.ai-quick', root);
+  const down = $('.ai-down', root);
+  // нечего отправлять — кнопка серая
+  const ready = () => (send.disabled = waiting || !input.value.trim());
 
   const toEnd = () => scrollTo(0, document.documentElement.scrollHeight);
 
@@ -122,12 +152,18 @@ export default function assistant({ root, query, alive, back, restored, onLeave 
     }
     $('.ai-typing', list)?.remove();
     if (waiting) {
-      list.insertAdjacentHTML('beforeend', `<div class="msg ai-typing"><p><i></i><i></i><i></i><span class="sr-only">${esc(t('aiTyping'))}</span></p></div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="ai-row ai-typing">${face}<div class="msg"><p><i></i><i></i><i></i><span class="sr-only">${esc(t('aiTyping'))}</span></p></div></div>`);
     }
-    $('.ai-tries', root).hidden = talk.length > 0;
+    $('.ai-welcome', root).hidden = talk.length > 0;
     $('[data-again]', root).hidden = !talk.length;
+    $('[data-status]', root).textContent = t(waiting ? 'aiTyping' : 'aiReady');
+    const result = talk[last];
+    quickRow.innerHTML =
+      !waiting && filters && result && talk.at(-1).kind !== 'fail'
+        ? quick(filters, result.items).map(([key], i) => `<button type="button" class="chip" data-quick="${i}">${esc(t(key))}</button>`).join('')
+        : '';
     input.placeholder = t(filters ? 'aiInputMore' : 'aiInput');
-    send.disabled = waiting;
+    ready();
   }
 
   function draw() {
@@ -185,9 +221,12 @@ export default function assistant({ root, query, alive, back, restored, onLeave 
   // Поле растёт вместе с текстом.
   const resize = () => {
     input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight + 2, 120)}px`;
+    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
   };
-  input.addEventListener('input', resize);
+  input.addEventListener('input', () => {
+    resize();
+    ready();
+  });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
@@ -202,12 +241,28 @@ export default function assistant({ root, query, alive, back, restored, onLeave 
     if (!text || !say(text)) return;
     input.value = '';
     resize();
+    ready();
+  };
+
+  // Ушли читать выше — кнопка возвращает к последнему сообщению.
+  const far = () => (down.hidden = !talk.length || document.documentElement.scrollHeight - scrollY - innerHeight < 400);
+  addEventListener('scroll', far, { passive: true });
+  down.onclick = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto' });
+
+  quickRow.onclick = (e) => {
+    const chip = e.target.closest('[data-quick]');
+    if (!chip || waiting) return;
+    const result = talk.findLast((m) => m.kind === 'result');
+    const [key, change] = quick(filters, result.items)[Number(chip.dataset.quick)];
+    add({ mine: true, text: t(key) });
+    ask({ filters: { ...filters, ...change } });
   };
 
   $('[data-again]', root).onclick = () => {
     reset();
     draw();
     scrollTo(0, 0);
+    far();
     input.focus();
   };
 
@@ -238,13 +293,24 @@ export default function assistant({ root, query, alive, back, restored, onLeave 
   });
 
   page = { show, paintState, toEnd: () => alive() && toEnd() };
-  onLeave(() => (page = null));
+  onLeave(() => {
+    page = null;
+    removeEventListener('scroll', far);
+  });
   draw();
+  // на компьютере писать можно сразу; на телефоне клавиатура закрыла бы подсказки
+  if (!restored && matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
 
   const asked = (query.get('q') || '').slice(0, 200).trim();
   // из поиска приходят с готовой просьбой; адрес очищается, чтобы она не отправилась второй раз
   if (asked) history.replaceState(history.state, '', '/assistant');
-  if (asked && !restored) say(asked);
+  if (asked && !restored) {
+    // просьба с другой страницы — новый поиск, прежние условия и ожидание отменяются
+    filters = null;
+    waiting = false;
+    turn += 1;
+    say(asked);
+  }
   // Роутер после отрисовки прокручивает наверх, поэтому к последнему сообщению переходим кадром позже.
   if (!restored && talk.length) requestAnimationFrame(() => alive() && toEnd());
 }
