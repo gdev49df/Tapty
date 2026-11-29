@@ -498,9 +498,15 @@ body[data-page='item'] #view { padding: 0 0 32px; }
 .rate label:has(input:focus-visible) { outline: 2px solid var(--accent-ink); border-radius: var(--r-s); }
 
 /* ---------- вход и регистрация ---------- */
+.narrow:has(.auth-window) {
+  background: var(--surface);
+  border-radius: var(--r-l);
+  padding: 32px 16px;
+  margin-top: 8px;
+}
 .account.auth-window {
   max-width: 400px;
-  margin: 8px auto 0;
+  margin: 0 auto;
   padding: 28px 24px;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -508,6 +514,7 @@ body[data-page='item'] #view { padding: 0 0 32px; }
   box-shadow: var(--shadow);
 }
 @media (max-width: 480px) {
+  .narrow:has(.auth-window) { padding: 20px 8px; }
   .account.auth-window { padding: 20px 16px; }
 }
 .auth { display: flex; flex-direction: column; gap: 16px; }
