@@ -498,6 +498,18 @@ body[data-page='item'] #view { padding: 0 0 32px; }
 .rate label:has(input:focus-visible) { outline: 2px solid var(--accent-ink); border-radius: var(--r-s); }
 
 /* ---------- вход и регистрация ---------- */
+.account.auth-window {
+  max-width: 400px;
+  margin: 8px auto 0;
+  padding: 28px 24px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--shadow);
+}
+@media (max-width: 480px) {
+  .account.auth-window { padding: 20px 16px; }
+}
 .auth { display: flex; flex-direction: column; gap: 16px; }
 .tabs-line { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface); border-radius: var(--r); }
 .tabs-line button { min-height: 40px; border-radius: var(--r-s); font-weight: 600; color: var(--muted); }

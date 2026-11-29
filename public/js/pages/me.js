@@ -62,6 +62,7 @@ export default async function me({ root, alive, rerender }) {
         })
         .catch(() => {});
     } else {
+      account.classList.add('auth-window');
       authForm(account, { note: t('authWhy'), onDone: rerender });
     }
   } catch (e) {
