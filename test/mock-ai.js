@@ -22,11 +22,22 @@ function search(model, prompt) {
   return { response: 'не JSON' };
 }
 
+// Проверка объявления нейросетью: что ответить, решают слова в заголовке и описании.
+function moderate(prompt) {
+  const title = /Заголовок: (.*)/.exec(prompt)?.[1] || '';
+  const description = /Описание: ([\s\S]*)/.exec(prompt)?.[1] || '';
+  const text = `${title} ${description}`;
+  if (text.includes('нейтишка-сломайся')) throw new Error('модель недоступна');
+  if (text.includes('нейтишка-непонятно')) return { response: 'не JSON' };
+  if (text.includes('эс.кор.т')) return answer({ flagged: true, reason: 'похоже на интимные услуги' });
+  return answer({ flagged: false, reason: '' });
+}
+
 export class MockAI extends WorkerEntrypoint {
   async run(model, input) {
     const { content } = input.messages[0];
-    // строка вместо списка — это помощник поиска: что ответить, решают слова в просьбе
-    if (typeof content === 'string') return search(model, content);
+    // строка вместо списка — это помощник поиска или модерация, их отличает начало текста
+    if (typeof content === 'string') return content.startsWith('Ты модератор') ? moderate(content) : search(model, content);
     const [text, image] = content;
     if (!model.startsWith('@cf/') || text.type !== 'text' || !image.image_url.url.startsWith('data:image/jpeg;base64,')) {
       throw new Error('неверный запрос к модели');

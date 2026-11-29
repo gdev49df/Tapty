@@ -30,7 +30,8 @@ const STATEMENTS = [
     ban_status TEXT NOT NULL DEFAULT '',
     hidden_from TEXT NOT NULL DEFAULT '',
     held TEXT NOT NULL DEFAULT '',
-    unit TEXT NOT NULL DEFAULT ''
+    unit TEXT NOT NULL DEFAULT '',
+    ai_flag TEXT NOT NULL DEFAULT ''
   )`,
   `CREATE INDEX IF NOT EXISTS listings_feed ON listings (status, bumped_at DESC)`,
   `CREATE INDEX IF NOT EXISTS listings_city ON listings (status, city, bumped_at DESC)`,
@@ -149,6 +150,8 @@ const COLUMNS = {
     held: "TEXT NOT NULL DEFAULT ''",
     // за что цена у услуг и работы: час, день, м², месяц, смена
     unit: "TEXT NOT NULL DEFAULT ''",
+    // короткая причина от нейросети, если именно она (а не стоп-слово) отправила объявление на проверку
+    ai_flag: "TEXT NOT NULL DEFAULT ''",
   },
   bans: { until: 'INTEGER NOT NULL DEFAULT 0', owner: "TEXT NOT NULL DEFAULT ''" },
   shops: { ban_status: "TEXT NOT NULL DEFAULT ''" },

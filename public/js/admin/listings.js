@@ -60,7 +60,7 @@ const line = (item) => `
     <td data-label="Подано">${dayText(item.createdAt)}<small>${esc(cityRu(item.city))}</small></td>
     <td class="state"><div class="adm-badges">${statusBadge(item.status)}${item.reports ? badge(`Жалоб: ${item.reports}`, 'warn') : ''}${item.flags
       .map((w) => badge(w, 'mark'))
-      .join('')}</div>${item.hideReason ? `<small>${esc(item.hideReason)}</small>` : ''}${
+      .join('')}${item.aiFlag ? badge(`ИИ: ${item.aiFlag}`, 'mark') : ''}</div>${item.hideReason ? `<small>${esc(item.hideReason)}</small>` : ''}${
       unseen(item) ? hiddenActions(item, item.banned) : ''
     }</td>
   </tr>`;
@@ -75,7 +75,7 @@ export default async function listings(ctx) {
   let next = data.next;
   ctx.box.innerHTML = `
     ${segments([['flagged', 'Под вопросом', counts.listings], ['hidden', 'Скрытые', counts.hidden], ['all', 'Все']], view)}
-    ${current === 'flagged' ? '<p class="muted small">В тексте есть стоп-слова. «На проверке» ещё не опубликованы, остальные уже в ленте. «Одобрить» публикует и убирает отсюда. Список слов меняется в настройках.</p>' : ''}
+    ${current === 'flagged' ? '<p class="muted small">В тексте есть стоп-слова или их заподозрила нейросеть. «На проверке» ещё не опубликованы, остальные уже в ленте. «Одобрить» публикует и убирает отсюда. Список слов меняется в настройках.</p>' : ''}
     ${
       data.items.length
         ? `<div class="adm-bulk" hidden>
@@ -157,7 +157,7 @@ export async function showListing(ctx, id) {
   if (!panel.alive()) return;
   const { item, reasons, flags, author } = data;
   const hidden = unseen(item);
-  const waiting = Object.keys(reasons).length || flags.length;
+  const waiting = Object.keys(reasons).length || flags.length || item.aiFlag;
   const buttons = [
     // вернуть скрытое или снять подозрения с показываемого
     !author.banned && (hidden || waiting) && `<button type="button" class="btn small" data-act="show">${hidden ? backText(item) : 'Одобрить'}</button>`,
@@ -181,6 +181,7 @@ export async function showListing(ctx, id) {
     ${waiting ? `<dl class="adm-facts warn">
         ${Object.keys(reasons).length ? `<div><dt>Жалобы</dt><dd>${esc(reasonList(reasons))}</dd></div>` : ''}
         ${flags.length ? `<div><dt>Стоп-слова</dt><dd>${esc(flags.join(', '))}</dd></div>` : ''}
+        ${item.aiFlag ? `<div><dt>Нейросеть</dt><dd>${esc(item.aiFlag)}</dd></div>` : ''}
       </dl>` : ''}
     <dl class="adm-facts">
       ${item.hideReason ? `<div><dt>Причина скрытия</dt><dd>${esc(item.hideReason)}</dd></div>` : ''}

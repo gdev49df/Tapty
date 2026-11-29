@@ -145,6 +145,7 @@ const row = (r, find) => ({
   reports: r.reports,
   hideReason: r.hide_reason,
   flags: find(r),
+  aiFlag: r.ai_flag || '',
   banned: Boolean(r.banned),
   ...(r.status === 'hidden' && { before: before(r) }),
   owner: r.owner,
@@ -175,7 +176,7 @@ export async function listingDetail(env, id) {
     person(env, found.owner),
   ]);
   return json({
-    item: { ...own(found), owner: found.owner, ...(found.status === 'hidden' && { before: before(found) }) },
+    item: { ...own(found), owner: found.owner, aiFlag: found.ai_flag || '', ...(found.status === 'hidden' && { before: before(found) }) },
     reasons: tally(results.map((r) => r.reason)),
     flags: matcher(words)(found),
     author,

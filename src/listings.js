@@ -7,6 +7,7 @@ import { SESSION_DAYS, requireUser } from './auth.js';
 import { rating, sellerReviews } from './reviews.js';
 import { needles, sameProduct, signature } from './same.js';
 import { isBanned } from './bans.js';
+import { moderateListing } from './ai.js';
 import { matcher, stopWords } from './site.js';
 
 const PAGE = 20;
@@ -37,7 +38,7 @@ export const card = (row) => ({
   photo: parsePhotos(row)[0] || null,
 });
 
-// review — ждёт проверки из-за стоп-слов: в базе это скрытое объявление с отметкой held.
+// review — ждёт проверки из-за стоп-слов или нейросети: в базе это скрытое объявление с отметкой held.
 export const publicStatus = (row) => {
   if (row.status === 'hidden' && row.held) return 'review';
   return row.status === 'active' && row.expires_at <= now() ? 'expired' : row.status;
@@ -376,8 +377,13 @@ async function checkSeller(env, owner, phone, exceptId) {
   if (total >= 20) fail(429, 'too_many_active');
 }
 
-// Есть ли в названии или описании слова, из-за которых объявление сначала смотрит модератор.
-const suspicious = async (env, data) => matcher(await stopWords(env))(data).length > 0;
+// Есть ли повод отправить объявление на проверку модератору: явные стоп-слова (быстро и бесплатно)
+// или, если их нет, решение нейросети. held решает, auto_flag хранит её причину — для модератора.
+async function checkListing(env, data, who) {
+  if (matcher(await stopWords(env))(data).length) return { held: true, note: '' };
+  const ai = await moderateListing(env, data, who);
+  return { held: Boolean(ai?.flagged), note: ai?.flagged ? ai.reason : '' };
+}
 
 const attach = (env, ids, listingId) =>
   env.DB.prepare(`UPDATE photos SET listing_id = ? WHERE id IN (${ids.map(() => '?').join(',')})`)
@@ -394,10 +400,11 @@ export async function createListing(request, env, ctx, who) {
 
   const t = now();
   // чистое объявление публикуется сразу
-  const review = await suspicious(env, data);
+  const check = await checkListing(env, data, who);
   const row = {
     ...data, photos: JSON.stringify(data.photos), owner: who.owner, created_at: t, bumped_at: t, expires_at: t + LIMITS.days * DAY,
-    ...(review && { status: 'hidden', hidden_from: 'active', held: 'new' }),
+    ai_flag: check.note,
+    ...(check.held && { status: 'hidden', hidden_from: 'active', held: 'new' }),
   };
   const keys = Object.keys(row);
   const { id } = await env.DB.prepare(
@@ -407,7 +414,7 @@ export async function createListing(request, env, ctx, who) {
     .first();
   if (data.photos.length) await attach(env, data.photos, id);
   ctx.waitUntil(cleanup(env));
-  return json({ id, review }, 201);
+  return json({ id, review: check.held }, 201);
 }
 
 // Если цену снизили, прежняя показывается зачёркнутой. Подняли — зачёркнутая пропадает.
@@ -437,9 +444,11 @@ export async function updateListing(request, env, id, who) {
     approved: old.approved && !rewritten && photos === old.photos ? 1 : 0,
   };
   // текст проверяется заново, только если он изменился или объявление ещё ждёт проверки
-  const review = Boolean(rewritten || old.held) && (await suspicious(env, data));
-  if (review && !old.held) Object.assign(row, { status: 'hidden', hidden_from: old.status, held: 'edit' });
-  if (!review && old.held) {
+  const recheck = Boolean(rewritten || old.held);
+  const check = recheck ? await checkListing(env, data, who) : null;
+  if (check) row.ai_flag = check.note;
+  if (check?.held && !old.held) Object.assign(row, { status: 'hidden', hidden_from: old.status, held: 'edit' });
+  if (check && !check.held && old.held) {
     Object.assign(row, { status: old.hidden_from || 'active', hidden_from: '', held: '' });
     // ни разу не показанное начинает свой срок с этой минуты
     if (old.held === 'new') Object.assign(row, { bumped_at: now(), expires_at: now() + LIMITS.days * DAY });
@@ -450,7 +459,7 @@ export async function updateListing(request, env, id, who) {
     .run();
   if (data.photos.length) await attach(env, data.photos, id);
   await deletePhotos(env, parsePhotos(old).filter((p) => !data.photos.includes(p)));
-  return json({ id, review });
+  return json({ id, review: Boolean(check?.held) });
 }
 
 export async function setStatus(request, env, id, who) {

@@ -1520,6 +1520,34 @@ try {
     await admin('settings', { stopwords: '' }, 'PUT');
   });
 
+  await test('нейросеть ловит то, что мимо стоп-слов, а при сбое не держит публикацию', async () => {
+    const ip = '198.51.100.52';
+    const req = as(ip);
+    const seller = await signUp('Проверка ИИ', { ip, login: 'ai_review_one' });
+    const post = (over) => req('/api/listings', seller, listing({ phone: '77090100050', ...over }), 'POST');
+    // стоп-слов нет, но нейросеть видит нарушение — объявление ждёт проверки, причина видна модератору
+    // проверки модератора идут со своего адреса, чтобы не делить общий предел запросов в админку
+    const adminAs = (path, body, method) =>
+      call(`/api/admin/${path}`, { method: method || (body ? 'POST' : 'GET'), body, headers: { ...adminHeaders, 'cf-connecting-ip': '198.51.100.53' } });
+    const flagged = (await post({ title: 'Массаж эс.кор.т на дом' })).data;
+    assert.equal(flagged.review, true);
+    assert.equal((await call(`/api/listings/${flagged.id}`)).status, 404);
+    const item = (await adminAs(`listings/${flagged.id}`)).data.item;
+    assert.deepEqual([item.status, item.aiFlag], ['review', 'похоже на интимные услуги']);
+    const waiting = (await adminAs('listings?view=flagged')).data.items.find((i) => i.id === flagged.id);
+    assert.equal(waiting.aiFlag, 'похоже на интимные услуги');
+    await adminAs('listings', { ids: [flagged.id], action: 'show' });
+    assert.equal((await call(`/api/listings/${flagged.id}`)).status, 200);
+    // нейросеть недоступна — публикация не стоит, решают только стоп-слова (тут их нет)
+    const whenDown = (await post({ title: 'Велосипед нейтишка-сломайся' })).data;
+    assert.equal(whenDown.review, false);
+    assert.equal((await call(`/api/listings/${whenDown.id}`)).status, 200);
+    // нейросеть ответила непонятно — тот же исход: публикуется как обычно
+    const unclear = (await post({ title: 'Велосипед нейтишка-непонятно' })).data;
+    assert.equal(unclear.review, false);
+    assert.equal((await call(`/api/listings/${unclear.id}`)).status, 200);
+  });
+
   await test('управление аккаунтом: имя, резервный код и удаление', async () => {
     const ip = '203.0.113.98';
     const req = as(ip);
