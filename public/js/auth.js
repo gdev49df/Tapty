@@ -143,6 +143,7 @@ async function googleButton(container, clientId, onCredential) {
     theme: 'outline',
     size: 'large',
     text: 'continue_with',
+    logo_alignment: 'center',
     locale: lang() === 'kk' ? 'kk' : 'ru',
     width: Math.min(400, container.offsetWidth || 320),
   });
