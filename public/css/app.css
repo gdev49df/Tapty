@@ -505,6 +505,7 @@ body[data-page='item'] #view { padding: 0 0 32px; }
 .auth .form { gap: 16px; }
 .field > small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
 .auth .link-btn { align-self: center; }
+.auth .link-btn.forgot { align-self: flex-end; min-height: 0; margin-top: -4px; }
 .auth-google { display: flex; flex-direction: column; gap: 16px; }
 .auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
 .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }

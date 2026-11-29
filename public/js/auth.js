@@ -66,6 +66,13 @@ export const agreeBox = (name) =>
   `<div data-field="${name}"><label class="check"><input type="checkbox" name="${name}"><span>${withLink(name)}</span></label><em></em></div>`;
 const agreeBoxes = () => `<div class="agree">${AGREE.map(agreeBox).join('')}<p class="muted small">${withLink('agreePolicy')}</p></div>`;
 
+// То же самое согласие, что при обычной регистрации, — коротко, под кнопкой Google.
+const DOC_SEQ = ['offer', 'privacy', 'consent'];
+function authLegalNote() {
+  let i = 0;
+  return esc(t('authLegal')).replace(/\{(.+?)\}/g, (_, text) => `<a href="/${DOC_SEQ[i++]}" target="_blank" rel="noopener">${text}</a>`);
+}
+
 function showPassword(eye, visible) {
   const input = eye.previousElementSibling;
   const { selectionStart, selectionEnd } = input;
@@ -239,10 +246,10 @@ export function authForm(root, { onDone, note = '', mode = 'login' }) {
             mode === 'login' ? '' : t('passwordRule')
           )}
           ${signup ? agreeBoxes() : ''}
+          ${mode === 'login' ? `<button type="button" class="link-btn forgot" data-mode="recover">${esc(t('forgot'))}</button>` : ''}
           <p class="form-error" role="alert"></p>
           <button class="btn wide">${esc(t(button))}</button>
           ${signup ? `<p class="muted small">${esc(t('codeLater'))}</p>` : ''}
-          ${mode === 'login' ? `<button type="button" class="link-btn" data-mode="recover">${esc(t('forgot'))}</button>` : ''}
           ${recovering ? `<button type="button" class="link-btn" data-mode="login">${esc(t('toSignIn'))}</button>` : ''}
         </form>
       </div>`;
@@ -253,7 +260,7 @@ export function authForm(root, { onDone, note = '', mode = 'login' }) {
           // кнопку не показываем, пока в настройках воркера не задан id клиента Google
           const slot = $('.auth-google-slot', root);
           if (!cfg.googleClientId || !root.isConnected || !slot) return;
-          slot.innerHTML = `<div class="auth-google"><div class="g-btn"></div><div class="auth-divider">${esc(t('orContinue'))}</div></div>`;
+          slot.innerHTML = `<div class="auth-google"><div class="g-btn"></div><p class="muted small auth-legal">${authLegalNote()}</p><div class="auth-divider">${esc(t('orContinue'))}</div></div>`;
           googleButton($('.g-btn', slot), cfg.googleClientId, (credential) => handleGoogleCredential(credential));
         })
         .catch(() => {});
