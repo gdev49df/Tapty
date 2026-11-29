@@ -13,11 +13,15 @@ export function localConfigs() {
   delete app.ai;
   app.main = join(root, app.main);
   app.assets.directory = join(root, app.assets.directory);
-  app.services = [{ binding: 'AI', service: 'tapty-mock-ai', entrypoint: 'MockAI' }];
+  app.services = [
+    { binding: 'AI', service: 'tapty-mock-ai', entrypoint: 'MockAI' },
+    { binding: 'GOOGLE_JWKS', service: 'tapty-mock-jwks' },
+  ];
   const mock = { name: 'tapty-mock-ai', main: join(root, 'test/mock-ai.js'), compatibility_date: app.compatibility_date };
+  const jwks = { name: 'tapty-mock-jwks', main: join(root, 'test/mock-jwks.js'), compatibility_date: app.compatibility_date };
 
   const dir = mkdtempSync(join(tmpdir(), 'tapty-config-'));
-  return [app, mock].flatMap((config, i) => {
+  return [app, mock, jwks].flatMap((config, i) => {
     const file = join(dir, `${i}.json`);
     writeFileSync(file, JSON.stringify(config));
     return ['-c', file];

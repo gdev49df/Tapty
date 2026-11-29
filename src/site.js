@@ -28,6 +28,8 @@ export async function publicConfig(env) {
   const s = await siteSettings(env);
   return json({
     ai: Boolean(env.AI),
+    // id клиента Google не секрет — он открыт в каждой веб-странице со входом через Google
+    googleClientId: env.GOOGLE_CLIENT_ID || '',
     social: { telegram: s.telegram, instagram: s.instagram },
     promo: { ru: s.promoRu, kk: s.promoKk },
     maintenance: s.maintenance ? { ru: s.downRu, kk: s.downKk } : null,

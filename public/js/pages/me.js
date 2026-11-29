@@ -27,15 +27,19 @@ export default async function me({ root, alive, rerender }) {
       account.innerHTML = `
         <div class="seller">
           <span class="avatar" aria-hidden="true">${initial(user.name)}</span>
-          <div><strong>${esc(user.name)}</strong><small>${esc(user.login)}</small></div>
+          <div><strong>${esc(user.name)}</strong><small>${esc(user.google ? user.email : user.login)}</small></div>
           <button class="icon-btn" data-logout aria-label="${esc(t('logout'))}">${icon('logout')}</button>
         </div>
         <ul class="menu">
           <li><a href="/shop" data-shop>${icon('store')}<span>${esc(t('shopOpen'))}</span><small></small>${icon('next')}</a></li>
         </ul>
         <ul class="menu">
-          <li><button data-security="password">${icon('lock')}<span>${esc(t('changePassword'))}</span><small></small>${icon('next')}</button></li>
-          <li><button data-security="code">${icon('key')}<span>${esc(t('codeTitle'))}</span><small${user.recovery ? '' : ' class="todo"'}>${esc(t(user.recovery ? 'codeExists' : 'codeMissing'))}</small>${icon('next')}</button></li>
+          ${
+            user.google
+              ? ''
+              : `<li><button data-security="password">${icon('lock')}<span>${esc(t('changePassword'))}</span><small></small>${icon('next')}</button></li>
+                 <li><button data-security="code">${icon('key')}<span>${esc(t('codeTitle'))}</span><small${user.recovery ? '' : ' class="todo"'}>${esc(t(user.recovery ? 'codeExists' : 'codeMissing'))}</small>${icon('next')}</button></li>`
+          }
           <li><button class="danger" data-security="delete">${icon('trash')}<span>${esc(t('deleteAccount'))}</span><small></small>${icon('next')}</button></li>
         </ul>`;
       const security = { password: () => passwordSheet(user), code: () => codeSheet(user, rerender), delete: () => deleteSheet(user, rerender) };

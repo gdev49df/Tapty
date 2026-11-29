@@ -505,6 +505,11 @@ body[data-page='item'] #view { padding: 0 0 32px; }
 .auth .form { gap: 16px; }
 .field > small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
 .auth .link-btn { align-self: center; }
+.auth-google { display: flex; flex-direction: column; gap: 16px; }
+.auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.g-btn { min-height: 40px; }
+.g-btn > div { width: 100% !important; }
 .code-view h3 { font-size: 18px; font-weight: 600; }
 .backup-code { display: block; padding: 16px 8px; border: 1px dashed var(--accent); border-radius: var(--r); font-size: 19px; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; text-align: center; overflow-wrap: anywhere; user-select: all; }
 .account .menu { margin-top: 12px; }

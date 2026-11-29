@@ -5,9 +5,10 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createHash, randomBytes, createHmac } from 'node:crypto';
+import { createHash, randomBytes, createHmac, createSign } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { localConfigs } from './local.mjs';
+import { privateKeyPem } from './google-key.js';
 import { parseDraft } from '../src/ai.js';
 import { basicFilters, cleanFilters, parseFilters } from '../src/assistant.js';
 import { risks, warnings } from '../public/js/safety.js';
@@ -16,6 +17,24 @@ import { insecure, network } from '../src/util.js';
 import { codeAt, secretBytes } from '../src/totp.js';
 import { sameProduct, signature } from '../src/same.js';
 
+const GOOGLE_CLIENT_ID = 'test-client-id';
+const b64url = (s) => Buffer.from(s).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// Поддельный токен Google Identity Services, подписанный тестовым ключом из test/google-key.js —
+// его публичная часть отдаётся вместо настоящего JWKS сервисом tapty-mock-jwks (см. test/local.mjs).
+function googleToken(over = {}) {
+  const header = b64url(JSON.stringify({ alg: 'RS256', kid: 'test-key-1', typ: 'JWT' }));
+  const payload = b64url(
+    JSON.stringify({
+      sub: 'sub-1', name: 'Гугл Тестов', email: 'googletest@example.com',
+      aud: GOOGLE_CLIENT_ID, iss: 'https://accounts.google.com', exp: Math.floor(Date.now() / 1000) + 3600,
+      ...over,
+    })
+  );
+  const data = `${header}.${payload}`;
+  const sig = b64url(createSign('RSA-SHA256').update(data).sign(privateKeyPem));
+  return `${data}.${sig}`;
+}
+
 const PORT = 8799;
 const BASE = `http://127.0.0.1:${PORT}`;
 const state = mkdtempSync(join(tmpdir(), 'tapty-'));
@@ -23,6 +42,8 @@ const wrangler = process.env.WRANGLER || 'npx wrangler';
 
 let server;
 async function start(vars = {}) {
+  // Проверки входа через Google нужен клиент на каждом перезапуске воркера (его в суите несколько).
+  vars = { GOOGLE_CLIENT_ID: 'test-client-id', ...vars };
   const args = ['dev', ...localConfigs(), '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', state];
   for (const [k, v] of Object.entries(vars)) args.push('--var', `${k}:${v}`);
   const [cmd, ...pre] = wrangler.split(' ');
@@ -158,7 +179,9 @@ try {
     assert.equal((await signIn('nobody', secret)).data.error, 'bad_credentials');
     const again = await signIn(' Aliya ', secret);
     assert.equal(again.status, 200);
-    assert.deepEqual((await call('/api/me', { token: again.data.token })).data.user, { name: 'Алия', login: 'aliya', recovery: true });
+    assert.deepEqual((await call('/api/me', { token: again.data.token })).data.user, {
+      name: 'Алия', login: 'aliya', google: false, email: '', recovery: true,
+    });
     assert.equal(again.data.code, undefined);
     await call('/api/auth/logout', { token: again.data.token, method: 'POST' });
     assert.equal((await call('/api/me', { token: again.data.token })).data.user, null);
@@ -974,7 +997,7 @@ try {
       assert.ok(r.headers.get('content-security-policy'), path);
     }
     const csp = (await fetch(`${BASE}/`)).headers.get('content-security-policy');
-    assert.match(csp, /script-src 'self';.*frame-ancestors 'none'/);
+    assert.match(csp, /script-src 'self' https:\/\/accounts\.google\.com;.*frame-ancestors 'none'/);
     assert.doesNotMatch(csp, /unsafe/);
     const photo = await fetch(`${BASE}/p/${photoId}?x=1`);
     assert.match(photo.headers.get('content-security-policy'), /sandbox/);
@@ -1546,6 +1569,36 @@ try {
     const unclear = (await post({ title: 'Велосипед нейтишка-непонятно' })).data;
     assert.equal(unclear.review, false);
     assert.equal((await call(`/api/listings/${unclear.id}`)).status, 200);
+  });
+
+  await test('вход через Google: согласие при первом входе, затем обычный вход тем же токеном', async () => {
+    const ip = '198.51.100.60';
+    const req = as(ip);
+    const google = (body) => req('/api/auth/google', undefined, body, 'POST');
+    // неверный токен и токен для другого клиента отклоняются
+    assert.equal((await google({ credential: 'мусор' })).status, 403);
+    assert.equal((await google({ credential: googleToken({ aud: 'не тот клиент' }) })).status, 403);
+    // первый раз этим аккаунтом Google: аккаунт ещё не создан, нужно согласие, но имя из профиля видно
+    const credential = googleToken();
+    const first = await google({ credential });
+    assert.deepEqual([first.status, first.data], [200, { needsConsent: true, name: 'Гугл Тестов' }]);
+    assert.equal((await req('/api/me', undefined)).data.user, null);
+    // с согласием тем же токеном — аккаунт создаётся и сразу выдаётся сессия
+    const created = await google({ credential, consent: LEGAL_VERSION });
+    assert.ok(created.data.token);
+    const me = await req('/api/me', created.data.token);
+    assert.deepEqual(
+      [me.data.user.name, me.data.user.google, me.data.user.login, me.data.user.email],
+      ['Гугл Тестов', true, '', 'googletest@example.com']
+    );
+    // тем же Google-аккаунтом ещё раз — просто вход, без нового согласия и без второго аккаунта
+    const again = await google({ credential: googleToken() });
+    assert.ok(again.data.token);
+    assert.notEqual(again.data.token, created.data.token);
+    assert.equal((await req('/api/me', again.data.token)).data.user.email, 'googletest@example.com');
+    // удалить аккаунт Google можно без пароля — подтверждать удаление им нечем
+    assert.deepEqual((await req('/api/auth/delete', again.data.token, {}, 'POST')).data, { ok: true });
+    assert.equal((await req('/api/me', again.data.token)).data.user, null);
   });
 
   await test('управление аккаунтом: имя, резервный код и удаление', async () => {

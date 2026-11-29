@@ -5,6 +5,7 @@
 import { LEGAL_VERSION } from '../public/js/catalog.js';
 import { deletePhotoFiles } from './photos.js';
 import { isBanned } from './bans.js';
+import { verifyGoogleToken } from './google.js';
 import { attempt, fail, json, limit, now, randomHex, readJson, safeEqual, sha256 } from './util.js';
 
 const LOGIN = /^[a-z0-9_.]{3,24}$/;
@@ -26,6 +27,13 @@ async function newCode() {
 const cleanName = (value) => {
   const name = String(value ?? '').replace(/\s+/g, ' ').trim();
   return name.length < 2 || name.length > 40 ? fail(400, 'invalid', 'name') : name;
+};
+
+// Имя из профиля Google не проверяется так строго, как придуманное при регистрации: если оно
+// совсем короткое или отсутствует, просто подставляется заглушка — отказывать в этом месте некому.
+const looseName = (value) => {
+  const name = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  return name.length >= 2 ? name : 'Пользователь';
 };
 
 async function saveCode(env, id) {
@@ -117,6 +125,42 @@ export async function recover(request, env, who) {
   return open(env, who, user, { code: code.shown });
 }
 
+// Вход и регистрация через Google: токен из Google Identity Services подтверждает подлинность,
+// пароль и резервный код такому аккаунту не нужны. login всё равно заводится — техническая
+// случайная строка для мест, рассчитанных на то, что у каждого настоящего аккаунта он есть;
+// человеку её не показывают.
+export async function googleAuth(request, env, who) {
+  if (!env.GOOGLE_CLIENT_ID) fail(404, 'not_found');
+  const body = await readJson(request);
+  await limit(env, `google:${who.ip}`, 30, 3600);
+  const payload = await verifyGoogleToken(body.credential, env.GOOGLE_CLIENT_ID, env);
+  if (!payload) fail(403, 'bad_google_token');
+  const existing = await env.DB.prepare('SELECT id, name, login FROM users WHERE google_sub = ?').bind(payload.sub).first();
+  if (existing) return open(env, who, existing);
+  // первый вход этим аккаунтом Google: без согласия с документами аккаунт пока не создаём,
+  // а просим подтвердить его — тем же токеном, он не одноразовый и ещё не истёк.
+  if (body.consent !== LEGAL_VERSION) {
+    return json({ needsConsent: true, name: looseName(payload.name || payload.email) });
+  }
+  const name = looseName(body.name || payload.name || payload.email);
+  const id = `u:${randomHex(12)}`;
+  const login = `g_${randomHex(12)}`;
+  const t = now();
+  const created = await env.DB.prepare(
+    `INSERT OR IGNORE INTO users (id, name, created_at, login, google_sub, email, consent_at, consent_version)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?3, ?7) RETURNING id`
+  )
+    .bind(id, name, t, login, payload.sub, payload.email || '', LEGAL_VERSION)
+    .first();
+  if (!created) {
+    // тем же Google-аккаунтом кто-то уже успел войти за это время
+    const race = await env.DB.prepare('SELECT id, name, login FROM users WHERE google_sub = ?').bind(payload.sub).first();
+    if (race) return open(env, who, race);
+    fail(409, 'conflict');
+  }
+  return open(env, who, { id, name, login });
+}
+
 // Смена пароля и новый код требуют текущий пароль: одной открытой вкладки для этого мало.
 async function confirmPassword(request, env, who) {
   if (!who.user) fail(401, 'login_required');
@@ -165,7 +209,10 @@ const ERASE = [
 ];
 
 export async function deleteAccount(request, env, who) {
-  await confirmPassword(request, env, who);
+  if (!who.user) fail(401, 'login_required');
+  // у вошедшего через Google нет пароля — подтверждать удаление им нечем, хватает самой сессии
+  const google = await env.DB.prepare('SELECT google_sub FROM users WHERE id = ?').bind(who.owner).first();
+  if (!google?.google_sub) await confirmPassword(request, env, who);
   // Пока модератор не разобрался, переписку и объявление, на которые пожаловались, стереть кнопкой нельзя.
   // У заблокированного разбирательство уже закончено.
   const held = await env.DB.prepare(

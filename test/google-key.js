@@ -1,0 +1,42 @@
+// Тестовая пара ключей для подписи поддельных токенов «Входа через Google» в api.test.mjs.
+// Ни к какому настоящему аккаунту Google отношения не имеет, используется только в проверках:
+// публичная часть (jwk) отдаётся test/mock-jwks.js вместо настоящего JWKS, приватной подписывается
+// токен в самом тесте.
+export const jwk = {
+  kty: 'RSA',
+  n: 'n5nOjyTJ0v9IjcLKIf_IUZ_EPqpsS9apw1Q5sAHMT6r2KuO4Zz5Xw-5MykSp76zHqJOZ4owABf7YkzTQoyRefXkcoPGya5AKHsvlsSp8yWtOBpPm4hFGJl5geAd2OCu6bTmxCziOLtdORODJn1mT05sSdkLfSOevz56_PNCNseLDnYzObGOPZxPT7kX2jXVI-otraBGPcdZMlfO6LEZM9fPKwRAEiw-Xcymm4McP9lCRTeG7wKHOtzfM6EMvGf9A3N_U7id1lmTPwGvDbyzuhCCdQDG9QrIFjosiVglXEiceeeNEOPyu6COxdpvdLDtXqEkN5MyFdy8e7Kpflmtx-Q',
+  e: 'AQAB',
+  kid: 'test-key-1',
+  alg: 'RS256',
+  use: 'sig',
+};
+
+export const privateKeyPem = `-----BEGIN PRIVATE KEY-----
+MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCfmc6PJMnS/0iN
+wsoh/8hRn8Q+qmxL1qnDVDmwAcxPqvYq47hnPlfD7kzKRKnvrMeok5nijAAF/tiT
+NNCjJF59eRyg8bJrkAoey+WxKnzJa04Gk+biEUYmXmB4B3Y4K7ptObELOI4u105E
+4MmfWZPTmxJ2Qt9I56/Pnr880I2x4sOdjM5sY49nE9PuRfaNdUj6i2toEY9x1kyV
+87osRkz188rBEASLD5dzKabgxw/2UJFN4bvAoc63N8zoQy8Z/0Dc39TuJ3WWZM/A
+a8NvLO6EIJ1AMb1CsgWOiyJWCVcSJx5540Q4/K7oI7F2m90sO1eoSQ3kzIV3Lx7s
+ql+Wa3H5AgMBAAECggEAHri9X2YCOIyd43XZsWo6XeXuYW6uOnn3gys5EIWEFdjP
+mmlrw2nnfIZoPy4w9PsSEsPYxRhUX9MSzuFFgQXc73Oq/FsSEGzxWcS/cdc/Hol6
+gz8gnCcdlQCpOqmbCsx2DhTjHMkV63PT8+O+Q997Gmo5B00vjGnWuJUy9Cqj/9fc
+BZbYGd82JlrMmnTg6tfb5bwrglfqixDPWGVimR32z6ovhGJTztsabXnus6YBqNXK
+yG254s9WNuLPhEVm0Vrc6GGlMoQoR4VOgdWvc6NA8tmWleLBk6K2yP6+mHgcEVWH
+SQzvyfUrB/MwevlJws3zOCKw3b8sirLOq2E7AOMHVQKBgQDVvs9mvaX1Wni+yi3L
+SqYNTLoZXIxlimeAkYCyiNWB9VOp0zDt4knAtUueMOOSJlBxmVecVAW4IN/zczsB
+NcwVP6SNk407CxpR14B3OecvQiKmGWqVOa2yMyngxRhN7SjRLtn+Gwst9pC9p+dF
+803q2xqCuKv4pZx5NovYP1eBBQKBgQC/JtvE/CWJVjGm1CQIYhSQYnvlzB3UWC7h
+laU6wZbqJkDw63rjb6+EFkqY6s4KakIIZPSncmOAQMHhvsH5Y3KqpdmSZ2e3/wuF
+vCYqqZZRfH7oZ3WvrNc0ucRDad+g9PKui5QPb1BOqRftluT+ohNtlL53RsVaXjX1
+BG/Ip9FPZQKBgCW8+btnEo0eOyFcavdwp57DhDwEFhm7dQjDJ9jdxeybFvlt+z6U
+7Haky8QTV6qvLxbPfyNvxk67Jy9BkhJloDHEOdZxTcc176CxjtH+HC5A3AM9i47r
+TxqeY+92fRMNI17DieOOfMvRs754jaHRElm785NO7bYJ73WLRueYT2fNAoGAL75T
+7AqSkY/uzN11toZQ3pNKoOXvmWcBJqUK5PcPa6JsXABk7EOsEhDDRxh2qBFMNu6I
+UP54LcN+6ZSMvG6DaG4OPswHEuToCtooqkU7X1T6GbAlq+A+zFON2syp53jm2IPS
+UlyaMVt4t4YV4ie3NIqPXBlYF68qSO13wiVwWSUCgYA1y9ctAwOev5DmOBOxiey4
+3PZYM03KNnCzdeoPFiNBsm1LWLay7UWYbWESeHubnyI+6EW1Gfzc46uV8gDcTx8B
+FaFJV0DKVxJM6B/WuhgD591UxPpsRfk9VqsDm3lk+CctDpV3jspD+5DxSC9Dwrh/
++HLTBvzIsM77V0q7HJsvgg==
+-----END PRIVATE KEY-----
+`;

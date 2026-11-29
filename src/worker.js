@@ -3,7 +3,7 @@ import { DAY, HttpError, fail, insecure, json, network, now, randomHex, sha256 }
 import { openAdmin, requireAdmin } from './admin.js';
 import * as listings from './listings.js';
 import { servePhoto, uploadPhoto } from './photos.js';
-import { SESSION_DAYS, changePassword, deleteAccount, recover, register, replaceCode, requireUser, signIn, signOut } from './auth.js';
+import { SESSION_DAYS, changePassword, deleteAccount, googleAuth, recover, register, replaceCode, requireUser, signIn, signOut } from './auth.js';
 import * as chat from './chat.js';
 import * as reviews from './reviews.js';
 import * as favorites from './favorites.js';
@@ -34,7 +34,8 @@ async function identify(request, env, ctx) {
   const hash = await sha256(token);
   const t = now();
   const user = await env.DB.prepare(
-    `SELECT u.id, u.name, u.login, u.consent_version AS consent, u.rec_hash IS NOT NULL AS recovery, s.created_at AS seen
+    `SELECT u.id, u.name, u.login, u.email, u.consent_version AS consent, u.rec_hash IS NOT NULL AS recovery,
+       u.google_sub IS NOT NULL AS google, s.created_at AS seen
      FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.created_at > ? AND u.login IS NOT NULL`
   )
     .bind(hash, t - SESSION_DAYS * DAY)
@@ -61,9 +62,20 @@ async function api(request, env, ctx, url) {
   await liftSometimes(env);
   if (method === 'GET' && path === '/me') {
     const { user } = who;
-    return json({ user: user ? { name: user.name, login: user.login, recovery: Boolean(user.recovery) } : null });
+    return json({
+      user: user
+        ? {
+            name: user.name,
+            login: user.google ? '' : user.login,
+            google: Boolean(user.google),
+            email: user.google ? user.email || '' : '',
+            recovery: Boolean(user.recovery),
+          }
+        : null,
+    });
   }
   if (method === 'POST' && path === '/auth/register') return register(request, env, who);
+  if (method === 'POST' && path === '/auth/google') return googleAuth(request, env, who);
   if (method === 'POST' && path === '/auth/login') return signIn(request, env, who);
   if (method === 'POST' && path === '/auth/logout') return signOut(env, who);
   if (method === 'POST' && path === '/auth/recover') return recover(request, env, who);

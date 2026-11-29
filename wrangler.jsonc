@@ -24,5 +24,8 @@
   "ratelimits": [{ "name": "API_LIMIT", "namespace_id": "4207", "simple": { "limit": 600, "period": 60 } }],
   // Нейросеть для кнопки «Заполнить по фото».
   "ai": { "binding": "AI" },
+  // Id клиента Google для входа через Google (не секрет). Без него кнопка «Войти через Google» не показывается.
+  // Получить: console.cloud.google.com → OAuth client → Authorized JavaScript origins = ваш домен.
+  "vars": { "GOOGLE_CLIENT_ID": "" },
   "observability": { "enabled": true }
 }

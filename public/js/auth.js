@@ -1,8 +1,8 @@
 // Вход, регистрация, восстановление и смена пароля.
-import { ApiError, api, auth, forgetAccount, setSession } from './api.js';
+import { ApiError, api, auth, config, forgetAccount, setSession } from './api.js';
 import { LEGAL_VERSION } from './catalog.js';
 import { icon } from './icons.js';
-import { t } from './i18n.js';
+import { lang, t } from './i18n.js';
 import { $, $$, errorText, esc, sheet, toast } from './ui.js';
 
 const LOGIN = /^[a-z0-9_.]{3,24}$/;
@@ -111,6 +111,74 @@ function bindForm(form, check, send) {
   };
 }
 
+// Скрипт Google грузится один раз на страницу, даже если форма входа появлялась уже несколько раз.
+let gisReady = null;
+function loadGis() {
+  gisReady ??= new Promise((resolve, reject) => {
+    if (window.google?.accounts?.id) return resolve();
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('не удалось загрузить скрипт Google'));
+    document.head.appendChild(s);
+  });
+  return gisReady;
+}
+
+// initialize() навсегда привязывает client_id к одному обработчику, а форм входа за сессию бывает
+// несколько — поэтому меняем не его, а то, куда он передаёт результат.
+let initializedFor = null;
+let onGoogleCredential = null;
+async function googleButton(container, clientId, onCredential) {
+  await loadGis();
+  if (initializedFor !== clientId) {
+    google.accounts.id.initialize({ client_id: clientId, callback: (r) => onGoogleCredential?.(r.credential) });
+    initializedFor = clientId;
+  }
+  onGoogleCredential = onCredential;
+  container.innerHTML = '';
+  google.accounts.id.renderButton(container, {
+    theme: 'outline',
+    size: 'large',
+    text: 'continue_with',
+    locale: lang() === 'kk' ? 'kk' : 'ru',
+    width: Math.min(400, container.offsetWidth || 320),
+  });
+}
+
+// Первый вход этим аккаунтом Google: нужно то же согласие, что и при обычной регистрации, а токен
+// можно переслать ещё раз — в отличие от кода OAuth, он не одноразовый.
+function googleConsentView(root, { credential, name }, onDone) {
+  root.innerHTML = `
+    <div class="auth">
+      <h3>${esc(t('signUp'))}</h3>
+      <form class="form" novalidate>
+        ${field('name', t('fName'), 'maxlength="40" autocomplete="name"')}
+        ${agreeBoxes()}
+        <p class="form-error" role="alert"></p>
+        <button class="btn wide">${esc(t('signUpButton'))}</button>
+      </form>
+    </div>`;
+  const form = $('form', root);
+  form.elements.name.value = name;
+  bindForm(
+    form,
+    () => {
+      if (form.elements.name.value.trim().length < 2) return ['name', t('e_name')];
+      const missed = AGREE.find((n) => !form.elements[n].checked);
+      return missed ? [missed, t('agreeNeeded')] : null;
+    },
+    async () => {
+      const res = await api('/auth/google', { method: 'POST', body: { credential, consent: LEGAL_VERSION, name: form.elements.name.value.trim() } });
+      setSession(res);
+      toast(t('loggedIn'));
+      onDone(res.user);
+    }
+  );
+}
+
 // Резервный код показывается один раз.
 function codeView(root, code, onDone) {
   root.innerHTML = `
@@ -177,6 +245,19 @@ export function authForm(root, { onDone, note = '', mode = 'login' }) {
         </form>
       </div>`;
     const form = $('form', root);
+    if (!recovering) {
+      config()
+        .then((cfg) => {
+          // кнопку не показываем, пока в настройках воркера не задан id клиента Google
+          if (!cfg.googleClientId || !root.isConnected || $('form', root) !== form) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'auth-google';
+          wrap.innerHTML = `<div class="auth-divider">${esc(t('orContinue'))}</div><div class="g-btn"></div>`;
+          $('.auth', root).appendChild(wrap);
+          googleButton($('.g-btn', wrap), cfg.googleClientId, (credential) => handleGoogleCredential(credential));
+        })
+        .catch(() => {});
+    }
     for (const [name, value] of Object.entries(typed)) {
       const input = form.elements[name];
       if (input && input.type !== 'checkbox') input.value = value;
@@ -217,6 +298,18 @@ export function authForm(root, { onDone, note = '', mode = 'login' }) {
       }
     );
   };
+
+  async function handleGoogleCredential(credential) {
+    try {
+      const res = await api('/auth/google', { method: 'POST', body: { credential } });
+      if (res.needsConsent) return googleConsentView(root, { credential, name: res.name }, onDone);
+      setSession(res);
+      toast(t('loggedIn'));
+      onDone(res.user);
+    } catch (e) {
+      toast(errorText(e));
+    }
+  }
 
   draw();
 }
@@ -285,21 +378,21 @@ export function deleteSheet(user, onDone) {
   const s = sheet(
     `<form class="form" novalidate>
       <p>${esc(t('deleteAbout'))}</p>
-      <input type="text" autocomplete="username" value="${esc(user.login)}" hidden>
-      ${passwordField('password', t('fPassword'), 'current-password')}
+      ${user.google ? '' : `<input type="text" autocomplete="username" value="${esc(user.login)}" hidden>${passwordField('password', t('fPassword'), 'current-password')}`}
       <p class="form-error" role="alert"></p>
       <button class="btn wide danger">${esc(t('deleteForever'))}</button>
     </form>`,
     { title: t('deleteAccount') }
   );
-  const form = $('form', s.body);
-  const { password } = form.elements;
+  const form = s.body.querySelector('form');
+  const password = form.elements.password;
   bindForm(
     form,
-    () => (password.value ? null : ['password', t('enterPassword')]),
+    () => (user.google || password.value ? null : ['password', t('enterPassword')]),
     async () => {
-      const key = await deriveKey(user.login, password.value);
-      await api('/auth/delete', { method: 'POST', body: { key } });
+      // у вошедшего через Google нет пароля — подтверждать удаление нечем, сервер проверяет только сессию
+      const body = user.google ? {} : { key: await deriveKey(user.login, password.value) };
+      await api('/auth/delete', { method: 'POST', body });
       s.close();
       forgetAccount();
       toast(t('accountDeleted'));

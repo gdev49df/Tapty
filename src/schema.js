@@ -60,7 +60,7 @@ const STATEMENTS = [
   // value — аккаунт или телефон; owner — аккаунт, из-за которого закрыт номер; until = 0 — бессрочно
   `CREATE TABLE IF NOT EXISTS bans (value TEXT PRIMARY KEY, created_at INTEGER NOT NULL, until INTEGER NOT NULL DEFAULT 0, owner TEXT NOT NULL DEFAULT '')`,
   `CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT NOT NULL, username TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, login TEXT, pass_hash TEXT, pass_salt TEXT, rec_hash TEXT, rec_salt TEXT, consent_at INTEGER, consent_version TEXT)`,
+  `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT NOT NULL, username TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, login TEXT, pass_hash TEXT, pass_salt TEXT, rec_hash TEXT, rec_salt TEXT, consent_at INTEGER, consent_version TEXT, google_sub TEXT, email TEXT)`,
   `CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL)`,
   // Переписка: один диалог на пару «объявление + покупатель».
   `CREATE TABLE IF NOT EXISTS chats (
@@ -159,6 +159,8 @@ const COLUMNS = {
     login: 'TEXT', pass_hash: 'TEXT', pass_salt: 'TEXT', rec_hash: 'TEXT', rec_salt: 'TEXT',
     // когда и какую редакцию оферты и согласия человек принял; у старых аккаунтов пусто
     consent_at: 'INTEGER', consent_version: 'TEXT',
+    // sub из Google: у вошедших через Google нет пароля, а login — случайная техническая строка
+    google_sub: 'TEXT', email: 'TEXT',
   },
   // chat_id — снимок из переписки, shop_id — логотип магазина
   photos: { chat_id: 'INTEGER', shop_id: 'INTEGER' },
@@ -194,6 +196,7 @@ async function migrate(env) {
     }
   }
   await env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS users_login ON users (login)').run();
+  await env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub ON users (google_sub)').run();
   // «Телефоны» влились в «Телефоны и электроника»; перебор статусов даёт запросу пройти по индексу
   await env.DB.prepare(
     "UPDATE listings SET category = 'electronics' WHERE status IN ('active', 'sold', 'hidden') AND category = 'phones'"
