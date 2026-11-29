@@ -211,6 +211,7 @@ export function authForm(root, { onDone, note = '', mode = 'login' }) {
     const button = { login: 'signInButton', register: 'signUpButton', recover: 'recoverButton' }[mode];
     root.innerHTML = `
       <div class="auth">
+        ${recovering ? '' : '<div class="auth-google-slot"></div>'}
         ${note ? `<p class="muted">${esc(note)}</p>` : ''}
         ${
           recovering
@@ -249,12 +250,10 @@ export function authForm(root, { onDone, note = '', mode = 'login' }) {
       config()
         .then((cfg) => {
           // кнопку не показываем, пока в настройках воркера не задан id клиента Google
-          if (!cfg.googleClientId || !root.isConnected || $('form', root) !== form) return;
-          const wrap = document.createElement('div');
-          wrap.className = 'auth-google';
-          wrap.innerHTML = `<div class="auth-divider">${esc(t('orContinue'))}</div><div class="g-btn"></div>`;
-          $('.auth', root).appendChild(wrap);
-          googleButton($('.g-btn', wrap), cfg.googleClientId, (credential) => handleGoogleCredential(credential));
+          const slot = $('.auth-google-slot', root);
+          if (!cfg.googleClientId || !root.isConnected || !slot) return;
+          slot.innerHTML = `<div class="auth-google"><div class="g-btn"></div><div class="auth-divider">${esc(t('orContinue'))}</div></div>`;
+          googleButton($('.g-btn', slot), cfg.googleClientId, (credential) => handleGoogleCredential(credential));
         })
         .catch(() => {});
     }
