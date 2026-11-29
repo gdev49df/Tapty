@@ -221,7 +221,7 @@ async function find(env, f) {
     where.push(`(${stems.map(() => 'instr(search, ?) > 0').join(' OR ')})`);
     args.push(...stems);
   }
-  const order = { cheap: 'price ASC, id DESC', expensive: 'price DESC, id DESC' }[f.sort] || 'bumped_at DESC, id DESC';
+  const order = { cheap: "price_type = 'negotiable', price ASC, id DESC", expensive: 'price DESC, id DESC' }[f.sort] || 'bumped_at DESC, id DESC';
   const { results } = await env.DB.prepare(
     `SELECT ${CARD}, search FROM listings WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ${f.words.length ? 300 : SHOWN}`
   )

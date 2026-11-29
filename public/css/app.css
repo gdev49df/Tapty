@@ -164,15 +164,15 @@ body[data-page='home'] #view, body[data-page='search'] #view { padding-top: 0; }
 .card:has(a:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 4px; border-radius: var(--r-l); }
 .card h3 a:focus-visible { outline: 0; }
 .card .heart { position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: -8px -8px -16px 0; color: var(--text-2); }
-.card-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; margin-top: 4px; font-size: 18px; line-height: 24px; font-weight: 600; }
+.card-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; margin-top: 4px; font-size: 18px; line-height: 24px; font-weight: 600; }
 .card-price s, .price-was s { color: var(--muted); font-weight: 400; }
-.card-price s { font-size: 13px; }
-.card-meta { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; line-height: 16px; min-width: 0; }
-.card-meta .i { width: 14px; height: 14px; color: var(--muted); }
-.card-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-place { color: var(--text-2); }
-.card-date, .card-cond { color: var(--muted); }
-.card-cond { margin-top: 4px; font-size: 12px; line-height: 16px; }
+.card-price s { margin-left: 4px; font-size: 13px; }
+.card-price small { color: var(--text-2); font-size: 12px; font-weight: 500; }
+.price-tag small { color: var(--text-2); font-size: 16px; font-weight: 500; letter-spacing: 0; }
+.card-meta { overflow: hidden; font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.card-place { margin-top: 4px; color: var(--text-2); }
+.card-date { margin-top: 2px; color: var(--muted); }
+.cond-badge { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); overflow: hidden; padding: 2px 8px; border-radius: var(--r-s); background: rgba(255, 255, 255, .92); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); color: var(--text); font-size: 12px; font-weight: 600; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .heart .i { width: 20px; height: 20px; transition: fill .15s var(--ease), stroke .15s var(--ease); }
 .heart[aria-pressed='true'] .i { fill: var(--accent); stroke: var(--accent-ink); }
 .round { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--over); box-shadow: var(--shadow); }
@@ -256,8 +256,8 @@ body[data-page='home'] #view, body[data-page='search'] #view { padding-top: 0; }
 .ai-ava { width: 32px; height: 32px; flex: none; }
 .ai-reply [data-retry] { align-self: flex-start; margin-left: 40px; }
 .ai-reply { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: calc(80px + var(--safe-t)); }
-/* в переписке карточки короче: дата и состояние видны на странице объявления */
-.ai-reply .card-date, .ai-reply .card-cond { display: none; }
+/* в переписке карточки короче: дата видна на странице объявления */
+.ai-reply .card-date { display: none; }
 .ai-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .ai-chips:empty { display: none; }
 .ai-chips .chip { height: auto; min-height: 32px; max-width: 100%; border-color: transparent; border-radius: 16px; background: #f2ebfd; color: var(--accent-ink); white-space: normal; text-align: left; }

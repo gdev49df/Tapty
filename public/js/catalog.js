@@ -72,6 +72,13 @@ export const AREAS = {
 export const LEGAL_VERSION = '2026-11-28.5';
 export const PRICE_TYPES = ['fixed', 'bargain', 'exchange', 'free'];
 export const CONDITIONS = ['new', 'used'];
+// Услуги и работа — не товар: вместо условий сделки у них оплата — сумма с указанием «за что» или «Договорная».
+const PAY = {
+  services: { types: ['fixed', 'negotiable', 'free'], units: ['', 'hour', 'day', 'm2'] },
+  jobs: { types: ['fixed', 'negotiable'], units: ['month', 'shift', 'hour'] },
+};
+export const payRules = (category) => (Object.hasOwn(PAY, category) ? PAY[category] : null);
+export const ALL_PRICE_TYPES = [...PRICE_TYPES, 'negotiable'];
 export const REPORT_REASONS = ['fraud', 'banned', 'sold', 'wrong', 'other'];
 // Жалобы на собеседника в чате.
 export const CHAT_REASONS = ['fraud', 'spam', 'insult', 'other'];

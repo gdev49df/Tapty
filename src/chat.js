@@ -273,7 +273,7 @@ export async function getChat(env, url, id, who) {
       .bind(id, Math.max(after, chat[`${mine}_cleared`]))
       .all(),
     env.DB.prepare('SELECT name FROM users WHERE id = ?').bind(buying ? chat.seller : chat.buyer).first(),
-    env.DB.prepare('SELECT title, photos, price, price_type, status, expires_at FROM listings WHERE id = ?').bind(chat.listing_id).first(),
+    env.DB.prepare('SELECT title, photos, price, price_type, unit, status, expires_at FROM listings WHERE id = ?').bind(chat.listing_id).first(),
     // состояние предложений меняется у уже полученных сообщений, поэтому приходит отдельно
     env.DB.prepare("SELECT id, state FROM messages WHERE chat_id = ? AND kind = 'offer' ORDER BY id DESC LIMIT 50").bind(id).all(),
   ]);
@@ -298,6 +298,7 @@ export async function getChat(env, url, id, who) {
         photo: visible ? firstPhoto(listing.photos) : null,
         price: visible ? listing.price : 0,
         priceType: visible ? listing.price_type : null,
+        unit: visible ? listing.unit : '',
         status: !visible ? 'gone' : listing.status === 'active' && listing.expires_at <= now() ? 'expired' : listing.status,
       },
       canReview: canWriteReview,

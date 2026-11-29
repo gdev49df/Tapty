@@ -110,7 +110,7 @@ export async function queue(env) {
       // скрытое сайтом никто не видит: решения ждёт автор
       const score = weigh(list) + (r.status === 'hidden' ? 5 : 0);
       return {
-        type: 'listing', id: r.id, title: r.title, price: r.price, priceType: r.price_type, photo: parsePhotos(r)[0] || null,
+        type: 'listing', id: r.id, title: r.title, price: r.price, priceType: r.price_type, unit: r.unit, photo: parsePhotos(r)[0] || null,
         hidden: r.status === 'hidden' && !r.held, review: Boolean(r.held), reasons: tally(list), score, level: urgency(score), at: r.first || r.bumped_at,
       };
     }),
@@ -136,6 +136,7 @@ const row = (r, find) => ({
   title: r.title,
   price: r.price,
   priceType: r.price_type,
+  unit: r.unit,
   photo: parsePhotos(r)[0] || null,
   status: publicStatus(r),
   city: r.city,
@@ -292,7 +293,7 @@ export async function userDetail(env, key) {
     shop,
     phones: [...new Set([...results.map((r) => r.phone), ...banned.results.map((r) => r.value)])],
     items: results.map((r) => ({
-      id: r.id, title: r.title, price: r.price, priceType: r.price_type, photo: parsePhotos(r)[0] || null,
+      id: r.id, title: r.title, price: r.price, priceType: r.price_type, unit: r.unit, photo: parsePhotos(r)[0] || null,
       status: publicStatus(r), hideReason: r.hide_reason, ...(r.status === 'hidden' && { before: before(r) }),
     })),
   });

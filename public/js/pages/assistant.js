@@ -1,7 +1,7 @@
 // Помощник поиска в виде чата: человек пишет своими словами, в ответ приходят объявления.
 // Переписка живёт в памяти, пока открыт сайт; на сервере и в браузере она не сохраняется.
 import { api } from '../api.js';
-import { CATEGORIES } from '../catalog.js';
+import { CATEGORIES, payRules } from '../catalog.js';
 import { icon } from '../icons.js';
 import { foundAds, label, lang, t } from '../i18n.js';
 import { store } from '../store.js';
@@ -51,8 +51,10 @@ function quick(f, items) {
   if (f.sort !== 'cheap' && items.length > 1) options.push(['aiQCheap', { sort: 'cheap' }]);
   // пустой ответ чаще всего лечится поиском по всей стране
   if (f.city && conditions({ ...f, city: '', sort: '' }).length) options[items.length ? 'push' : 'unshift'](['allKz', { city: '' }]);
-  if (!f.type && f.cond !== 'new') options.push(['aiQNew', { cond: 'new' }]);
-  if (!f.type && f.cond !== 'used') options.push(['aiQUsed', { cond: 'used' }]);
+  // у услуг и работы состояния нет
+  const goods = !f.type && !payRules(f.cat);
+  if (goods && f.cond !== 'new') options.push(['aiQNew', { cond: 'new' }]);
+  if (goods && f.cond !== 'used') options.push(['aiQUsed', { cond: 'used' }]);
   return options.slice(0, 3);
 }
 

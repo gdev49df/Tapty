@@ -1,6 +1,6 @@
 import { api, config, currentUser, dropSession } from '../api.js';
 import { authForm } from '../auth.js';
-import { CATEGORIES, CITIES, CONDITIONS, LIMITS, PRICE_TYPES, normalizePhone } from '../catalog.js';
+import { CATEGORIES, CITIES, CONDITIONS, LIMITS, PRICE_TYPES, normalizePhone, payRules } from '../catalog.js';
 import { askDeleteListing } from '../dialogs.js';
 import { icon } from '../icons.js';
 import { adsCount, label, lang, t } from '../i18n.js';
@@ -42,7 +42,7 @@ export default async function post({ root, params, alive, go, back, rerender, on
   const seller = store.get('seller', {});
   const draft = editId ? null : store.get('draft');
   values ??= {
-    title: '', description: '', category: '', condition: '', priceType: 'fixed', price: '',
+    title: '', description: '', category: '', condition: '', priceType: 'fixed', price: '', unit: '',
     city: store.get('city', ''), area: '', district: '', name: user.name, phone: '', whatsapp: true, telegram: '', photos: [],
     ...seller, ...draft,
   };
@@ -72,15 +72,16 @@ export default async function post({ root, params, alive, go, back, rerender, on
           <p class="muted small">${esc(t('aiHint'))}</p>
         </div>
       </fieldset>
-      <h2 class="form-title">${esc(t('sAbout'))}</h2>
-      ${text('title', t('fTitle'), `maxlength="${LIMITS.titleMax}"`, t('fTitleHint'))}
+      <h2 class="form-title" data-about></h2>
+      ${text('title', t('fTitle'), `maxlength="${LIMITS.titleMax}"`)}
       ${select('category', CATEGORIES, t('category'))}
       <fieldset data-field="condition"><legend>${esc(t('condition'))}</legend><div class="segs">${segs('condition', CONDITIONS)}</div><em></em></fieldset>
       <label class="field" data-field="description"><span>${esc(t('fDesc'))}</span>
-        <textarea class="input" name="description" rows="5" maxlength="${LIMITS.descMax}" placeholder="${esc(t('fDescHint'))}">${esc(values.description)}</textarea><em></em></label>
-      <h2 class="form-title">${esc(t('sPrice'))}</h2>
-      <fieldset><legend>${esc(t('deal'))}</legend><div class="segs">${segs('priceType', PRICE_TYPES)}</div></fieldset>
-      <label class="field" data-field="price"><span>${esc(t('fPrice'))}</span>
+        <textarea class="input" name="description" rows="5" maxlength="${LIMITS.descMax}">${esc(values.description)}</textarea><em></em></label>
+      <h2 class="form-title" data-money></h2>
+      <fieldset data-field="priceType"><legend></legend><div class="segs"></div><em></em></fieldset>
+      <fieldset data-field="unit" hidden><legend></legend><div class="segs"></div></fieldset>
+      <label class="field" data-field="price"><span></span>
         <input class="input big" name="price" inputmode="numeric" value="${esc(values.price ? spaced(values.price) : '')}" maxlength="15"><em></em></label>
       <div class="price-hint" aria-live="polite" hidden></div>
       <h2 class="form-title">${esc(t('sContacts'))}</h2>
@@ -144,6 +145,7 @@ export default async function post({ root, params, alive, go, back, rerender, on
       condition: f.condition.value,
       priceType: f.priceType.value,
       price: Number(digits(f.price.value)),
+      unit: payRules(f.category.value) && f.priceType.value === 'fixed' ? (f.unit?.value ?? '') : '',
       city: f.city.value,
       area: f.area.value,
       district: f.district.value.trim(),
@@ -156,11 +158,55 @@ export default async function post({ root, params, alive, go, back, rerender, on
   };
   const saveDraft = () => !editId && alive() && store.set('draft', read());
 
+  // У услуг и работы свои настройки: вместо условий сделки — оплата, и подписи полей тоже свои.
+  let kind = null;
+  const picked = { priceType: values.priceType, unit: values.unit };
+  const radios = (name, list, selected, caption) =>
+    list.map((v) => `<label class="seg"><input type="radio" name="${name}" value="${v}"${v === selected ? ' checked' : ''}><span>${esc(caption(v))}</span></label>`).join('');
+  const capital = (s) => s[0].toUpperCase() + s.slice(1);
+  function drawKind(category) {
+    const pay = payRules(category);
+    const next = pay ? category : 'goods';
+    if (next === kind) return;
+    const f = form.elements;
+    if (kind !== null) {
+      picked.priceType = f.priceType.value;
+      picked.unit = f.unit?.value ?? picked.unit;
+    }
+    kind = next;
+    const job = category === 'jobs';
+    // ключи для товара, услуги и работы
+    const word = (goods, service, work) => t(!pay ? goods : job ? work : service);
+
+    $('[data-about]', form).textContent = word('sAbout', 'sAboutService', 'sAboutJob');
+    f.title.placeholder = word('fTitleHint', 'fTitleHintService', 'fTitleHintJob');
+    f.description.placeholder = word('fDescHint', 'fDescHintService', 'fDescHintJob');
+    $('[data-money]', form).textContent = word('sPrice', 'payService', 'payJob');
+    $('[data-field="price"] > span', form).textContent = word('fPrice', 'fPriceService', 'fPriceJob');
+    $('[data-field="price"]', form).classList.remove('bad');
+
+    const types = pay?.types || PRICE_TYPES;
+    const type = types.includes(picked.priceType) ? picked.priceType : 'fixed';
+    const typeLegend = $('[data-field="priceType"] legend', form);
+    typeLegend.textContent = word('deal', 'payService', 'payJob');
+    // у услуг и работы заголовок раздела уже говорит то же самое
+    typeLegend.classList.toggle('sr-only', Boolean(pay));
+    $('[data-field="priceType"] .segs', form).innerHTML = radios('priceType', types, type, (v) => t(pay && v === 'fixed' ? 'paySum' : v));
+
+    const units = pay?.units || [];
+    const unit = units.includes(picked.unit) ? picked.unit : units[0];
+    $('[data-field="unit"] legend', form).textContent = pay ? t(job ? 'unitJob' : 'unitService') : '';
+    $('[data-field="unit"] .segs', form).innerHTML = radios('unit', units, unit, (v) => capital(t(`per_${v || 'service'}`)));
+  }
+
   const sync = () => {
     drawAreas('');
     const category = CATEGORIES.find((c) => c.id === form.elements.category.value);
+    drawKind(category?.id);
+    const type = form.elements.priceType.value;
     $('[data-field="condition"]', form).hidden = category ? !category.goods : false;
-    $('[data-field="price"]', form).hidden = form.elements.priceType.value === 'free';
+    $('[data-field="unit"]', form).hidden = !payRules(category?.id) || type !== 'fixed';
+    $('[data-field="price"]', form).hidden = type === 'free' || type === 'negotiable';
     askPrice();
   };
 
@@ -171,7 +217,8 @@ export default async function post({ root, params, alive, go, back, rerender, on
   onLeave(() => clearTimeout(hintTimer));
   function askPrice() {
     const f = form.elements;
-    const wanted = ['fixed', 'bargain'].includes(f.priceType.value) && f.category.value && f.title.value.trim().length >= LIMITS.titleMin;
+    const wanted =
+      ['fixed', 'bargain'].includes(f.priceType.value) && f.category.value && !payRules(f.category.value) && f.title.value.trim().length >= LIMITS.titleMin;
     const query = wanted
       ? String(new URLSearchParams({ title: f.title.value.trim(), cat: f.category.value, cond: f.condition.value, exclude: editId || '' }))
       : '';
@@ -330,7 +377,7 @@ export default async function post({ root, params, alive, go, back, rerender, on
     const box = $(`[data-field="${field}"]`, form);
     if (!box) return false;
     box.classList.add('bad');
-    $('em', box).textContent = t(`e_${field}`);
+    $('em', box).textContent = t(field === 'price' && payRules(form.elements.category.value) ? 'e_sum' : `e_${field}`);
     box.scrollIntoView({ block: 'center', behavior: 'smooth' });
     $('input, select, textarea', box)?.focus({ preventScroll: true });
     return true;

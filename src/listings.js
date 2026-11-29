@@ -1,5 +1,5 @@
 import {
-  AREAS, CATEGORIES, CITIES, CONDITIONS, LIMITS, PRICE_TYPES, REPORT_REASONS, categoryId, normalizePhone,
+  ALL_PRICE_TYPES, AREAS, CATEGORIES, CITIES, CONDITIONS, LIMITS, PRICE_TYPES, REPORT_REASONS, categoryId, normalizePhone, payRules,
 } from '../public/js/catalog.js';
 import { DAY, fail, json, limit, hit, normalizeText, now, readJson } from './util.js';
 import { deleteOrphans, deletePhotos } from './photos.js';
@@ -11,7 +11,7 @@ import { matcher, stopWords } from './site.js';
 
 const PAGE = 20;
 const HIDE_AFTER_REPORTS = 5;
-export const CARD = 'id, title, price, price_type, city, area, district, condition, photos, bumped_at, old_price';
+export const CARD = 'id, title, price, price_type, city, area, district, condition, photos, bumped_at, old_price, unit';
 const priced = (type) => type === 'fixed' || type === 'bargain';
 
 export const parsePhotos = (row) => {
@@ -28,6 +28,7 @@ export const card = (row) => ({
   price: row.price,
   priceType: row.price_type,
   oldPrice: row.old_price,
+  unit: row.unit,
   city: row.city,
   area: row.area,
   district: row.district,
@@ -88,16 +89,19 @@ export async function listListings(env, url) {
   if (CITIES.some((c) => c.id === p.get('city'))) add('city = ?', p.get('city'));
   if (Object.values(AREAS).flat().some((a) => a.id === p.get('area'))) add('area = ?', p.get('area'));
   if (CONDITIONS.includes(p.get('cond'))) add('condition = ?', p.get('cond'));
-  if (PRICE_TYPES.includes(p.get('type'))) add('price_type = ?', p.get('type'));
+  if (ALL_PRICE_TYPES.includes(p.get('type'))) add('price_type = ?', p.get('type'));
   for (const [key, sql] of [['min', 'price >= ?'], ['max', 'price <= ?']]) {
     const n = Number(p.get(key));
-    if (p.get(key) && Number.isFinite(n) && n >= 0) add(sql, Math.floor(n));
+    if (!p.get(key) || !Number.isFinite(n) || n < 0) continue;
+    add(sql, Math.floor(n));
+    // договорную цену с суммой не сравнить
+    where.push("price_type != 'negotiable'");
   }
   const words = normalizeText(p.get('q')).slice(0, 80).split(' ').filter(Boolean).slice(0, 5);
   for (const w of words) add('instr(search, ?) > 0', w);
 
   const order =
-    { cheap: 'price ASC, id DESC', expensive: 'price DESC, id DESC' }[p.get('sort')] ||
+    { cheap: "price_type = 'negotiable', price ASC, id DESC", expensive: 'price DESC, id DESC' }[p.get('sort')] ||
     'bumped_at DESC, id DESC';
   const offset = Math.min(Math.max(parseInt(p.get('offset'), 10) || 0, 0), 5000);
 
@@ -129,7 +133,8 @@ export async function sellerInfo(env, owner) {
 
 // Тот же товар у других продавцов, от дешёвых к дорогим.
 async function sameItems(env, row) {
-  if (!priced(row.price_type)) return [];
+  // услуги и вакансии с одним названием — не один и тот же товар
+  if (!priced(row.price_type) || payRules(row.category)) return [];
   const sig = signature(row.title);
   const find = needles(sig);
   if (!find.length) return [];
@@ -161,7 +166,7 @@ export async function priceHint(env, url, { owner }) {
   const p = url.searchParams;
   const none = () => json({ count: 0 });
   const category = categoryId(p.get('cat'));
-  if (!CATEGORIES.some((c) => c.id === category)) return none();
+  if (!CATEGORIES.some((c) => c.id === category) || payRules(category)) return none();
   const sig = signature(String(p.get('title') || '').slice(0, LIMITS.titleMax));
   const find = needles(sig);
   if (!find.length) return none();
@@ -306,10 +311,16 @@ function validate(body) {
   const title = str('title', LIMITS.titleMax, LIMITS.titleMin).replace(/\s+/g, ' ');
   body.category = categoryId(body.category);
   const category = oneOf('category', CATEGORIES.map((c) => c.id));
-  const priceType = oneOf('priceType', PRICE_TYPES);
   let price = Math.floor(Number(body.price || 0));
   if (!Number.isFinite(price) || price < 0 || price > LIMITS.priceMax) fail(400, 'invalid', 'price');
-  if (priceType === 'free') price = 0;
+  const pay = payRules(category);
+  const types = pay?.types || PRICE_TYPES;
+  // не обновившееся приложение присылает для услуг и работы условия товара
+  if (pay && PRICE_TYPES.includes(body.priceType) && !types.includes(body.priceType)) {
+    body.priceType = price > 0 ? 'fixed' : 'negotiable';
+  }
+  const priceType = oneOf('priceType', types);
+  if (priceType === 'free' || priceType === 'negotiable') price = 0;
   if ((priceType === 'fixed' || priceType === 'bargain') && price <= 0) fail(400, 'invalid', 'price');
   const goods = CATEGORIES.find((c) => c.id === category).goods;
 
@@ -329,6 +340,7 @@ function validate(body) {
     search: normalizeText(`${title} ${description}`),
     price,
     price_type: priceType,
+    unit: priceType === 'fixed' && pay?.units.includes(body.unit) ? body.unit : '',
     condition: goods ? oneOf('condition', CONDITIONS) : null,
     category,
     city: oneOf('city', CITIES.map((c) => c.id)),
@@ -400,6 +412,8 @@ export async function createListing(request, env, ctx, who) {
 
 // Если цену снизили, прежняя показывается зачёркнутой. Подняли — зачёркнутая пропадает.
 function previousPrice(old, data) {
+  // сниженная зарплата — не скидка, а цену за час с ценой за день не сравнивают
+  if (data.category === 'jobs' || data.unit !== old.unit) return 0;
   if (!priced(old.price_type) || !priced(data.price_type) || data.price > old.price) return 0;
   const was = data.price < old.price ? old.old_price || old.price : old.old_price;
   return was > data.price ? was : 0;

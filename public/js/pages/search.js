@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { CATEGORIES, CONDITIONS, PRICE_TYPES, categoryId } from '../catalog.js';
+import { CATEGORIES, CONDITIONS, PRICE_TYPES, categoryId, payRules } from '../catalog.js';
 import { icon } from '../icons.js';
 import { label, showCount, t } from '../i18n.js';
 import { store } from '../store.js';
@@ -14,6 +14,13 @@ export default function search({ root, query, alive, onLeave, go, restored }) {
   filters.cat = categoryId(filters.cat);
   if (!query.has('city')) filters.city = store.get('city', '');
   if (!areaOptions(filters.city).some((a) => a.value === filters.area)) filters.area = '';
+  const dealTypes = () => payRules(filters.cat)?.types || PRICE_TYPES;
+  // «новое» у вакансии и «обмен» у услуги спрятали бы всё, поэтому такие условия снимаются
+  const fitFilters = () => {
+    if (payRules(filters.cat)) filters.cond = '';
+    if (!dealTypes().includes(filters.type)) filters.type = '';
+  };
+  fitFilters();
   const sorts = [
     { value: '', label: t('sortNew') },
     { value: 'cheap', label: t('sortCheap') },
@@ -100,6 +107,7 @@ export default function search({ root, query, alive, onLeave, go, restored }) {
     const value = await pick(lists[name][0], lists[name][1], filters[name]);
     if (value === undefined) return;
     filters[name] = value;
+    fitFilters();
     apply();
   });
 
@@ -139,8 +147,8 @@ export default function search({ root, query, alive, onLeave, go, restored }) {
             <input class="input" name="max" inputmode="numeric" placeholder="${esc(t('priceTo'))}" aria-label="${esc(t('priceTo'))}" value="${esc(filters.max)}">
           </div>
         </fieldset>
-        <fieldset><legend>${esc(t('condition'))}</legend><div class="segs even">${radios('cond', CONDITIONS)}</div></fieldset>
-        <fieldset><legend>${esc(t('deal'))}</legend>${choice('type', [{ value: '', label: t('any') }, ...PRICE_TYPES.map((v) => ({ value: v, label: t(v) }))])}</fieldset>
+        ${payRules(filters.cat) ? '' : `<fieldset><legend>${esc(t('condition'))}</legend><div class="segs even">${radios('cond', CONDITIONS)}</div></fieldset>`}
+        <fieldset><legend>${esc(t(!payRules(filters.cat) ? 'deal' : filters.cat === 'jobs' ? 'payJob' : 'payService'))}</legend>${choice('type', [{ value: '', label: t('any') }, ...dealTypes().map((v) => ({ value: v, label: t(v) }))])}</fieldset>
         <fieldset><legend>${esc(t('sort'))}</legend>${choice('sort', sorts)}</fieldset>
       </form>`,
       {

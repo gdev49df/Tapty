@@ -1,12 +1,12 @@
 import { api, auth } from '../api.js';
 import { authSheet, withAuth } from '../auth.js';
-import { CATEGORIES, REPORT_REASONS } from '../catalog.js';
+import { CATEGORIES, REPORT_REASONS, payRules } from '../catalog.js';
 import { icon } from '../icons.js';
 import { adsCount, label, reviewsCount, t, viewsCount } from '../i18n.js';
 import { favorites } from '../favorites.js';
 import { openViewer } from '../viewer.js';
 import { seen } from '../recent.js';
-import { $, $$, areaName, cardHtml, cityName, copyText, dateText, emptyState, errorText, esc, initial, money, phoneText, placeText, priceText, ratingText, sheet, shopBadge, shopLogo, sinceText, stars, toast, verifiedBadge, wasCheaper, hiddenWhy, reviewNote } from '../ui.js';
+import { $, $$, areaName, cardHtml, cityName, copyText, dateText, emptyState, errorText, esc, initial, money, phoneText, placeText, priceHtml, priceText, ratingText, sheet, shopBadge, shopLogo, sinceText, stars, toast, verifiedBadge, wasCheaper, hiddenWhy, reviewNote } from '../ui.js';
 
 export default async function itemPage({ root, params, alive, back, go, rerender }) {
   const id = Number(params[0]);
@@ -35,10 +35,12 @@ export default async function itemPage({ root, params, alive, back, go, rerender
   const active = item.status === 'active';
   const canWrite = active && !item.mine && item.chat;
   const many = item.photos.length > 1;
+  // у услуг и работы вместо условий сделки — оплата
+  const ownTerms = Boolean(payRules(item.category)?.types.includes(item.priceType));
   const specs = [
     [t('category'), label(category)],
     item.condition && [t('condition'), t(item.condition)],
-    [t('deal'), t(item.priceType)],
+    ownTerms ? [t(item.category === 'jobs' ? 'payJob' : 'payService'), priceText(item)] : [t('deal'), t(item.priceType)],
     [t('location'), place],
   ].filter(Boolean);
   // Номера объявлений начинаются с миллиона.
@@ -128,8 +130,8 @@ export default async function itemPage({ root, params, alive, back, go, rerender
           ${active ? '' : `<p class="status-note">${esc(t(`st_${item.status}`))}</p>`}
           ${item.mine && item.status === 'hidden' ? hiddenWhy(item.hideReason) : ''}${item.mine && item.status === 'review' ? reviewNote() : ''}
           <div class="price-box">
-            <p class="price-tag">${esc(priceText(item))}</p>
-            ${t(item.priceType) === priceText(item) ? '' : `<span class="deal">${esc(t(item.priceType))}</span>`}
+            <p class="price-tag">${priceHtml(item)}</p>
+            ${ownTerms || t(item.priceType) === priceText(item) ? '' : `<span class="deal">${esc(t(item.priceType))}</span>`}
             ${
               wasCheaper(item)
                 ? `<p class="price-was"><s><span class="sr-only">${esc(t('oldPrice'))} </span>${esc(money(item.oldPrice))}</s> ${esc(

@@ -185,13 +185,20 @@ async function api(request, env, ctx, url) {
 async function itemPage(request, env, url, id) {
   const shell = await env.ASSETS.fetch(new Request(new URL('/', url)));
   const row = await env.DB.prepare(
-    "SELECT title, price, price_type, city, photos FROM listings WHERE id = ? AND status = 'active'"
+    "SELECT title, price, price_type, unit, city, photos FROM listings WHERE id = ? AND status = 'active'"
   )
     .bind(id)
     .first();
   if (!row) return shell;
+  const per = { hour: ' в час', day: ' в день', m2: ' за м²', month: ' в месяц', shift: ' за смену' }[row.unit] || '';
   const price =
-    row.price_type === 'free' ? 'Даром' : row.price ? `${row.price.toLocaleString('ru-RU')} ₸` : 'Обмен';
+    row.price_type === 'free'
+      ? 'Даром'
+      : row.price_type === 'negotiable'
+        ? 'Цена договорная'
+        : row.price
+          ? `${row.price.toLocaleString('ru-RU')} ₸${per}`
+          : 'Обмен';
   const city = CITIES.find((c) => c.id === row.city)?.ru || '';
   const photo = JSON.parse(row.photos)[0];
   const meta = {

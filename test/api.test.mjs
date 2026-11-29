@@ -383,6 +383,48 @@ try {
     assert.equal(await set(100), 0);
   });
 
+  await test('услуги и работа: свои условия оплаты вместо сделки', async () => {
+    // свой адрес, чтобы не расходовать лимит регистраций остальных проверок
+    const seller = await signUp('Мастер', { ip: '198.51.100.41' });
+    const body = { title: 'Ремонт стиральных машин', category: 'services', condition: 'new', phone: '77030000041', price: 5000, priceType: 'fixed' };
+    const item = await create(seller, { ...body, unit: 'hour' });
+    const one = (await read(item)).item;
+    assert.deepEqual([one.priceType, one.unit, one.price, one.condition], ['fixed', 'hour', 5000, null]);
+    const put = async (over) => {
+      const r = await call(`/api/listings/${item}`, { token: seller, method: 'PUT', body: listing({ ...body, ...over }) });
+      if (r.status !== 200) return r.data.field;
+      const { priceType, unit, price, oldPrice } = (await read(item)).item;
+      return [priceType, unit, price, oldPrice];
+    };
+    assert.deepEqual(await put({ unit: 'hour', price: 4000 }), ['fixed', 'hour', 4000, 5000]);
+    // за день и за час — разные цены, скидкой это не считается
+    assert.deepEqual(await put({ unit: 'day', price: 3000 }), ['fixed', 'day', 3000, 0]);
+    // чужая единица отбрасывается
+    assert.deepEqual(await put({ unit: 'month', price: 3000 }), ['fixed', '', 3000, 0]);
+    assert.deepEqual(await put({ priceType: 'negotiable', unit: 'day' }), ['negotiable', '', 0, 0]);
+    // не обновившееся приложение присылает «торг»
+    assert.deepEqual(await put({ priceType: 'bargain', price: 6000 }), ['fixed', '', 6000, 0]);
+    assert.deepEqual(await put({ priceType: 'exchange', price: 0 }), ['negotiable', '', 0, 0]);
+    assert.equal(await put({ price: 0 }), 'price');
+    assert.equal((await call('/api/listings', { token: seller, method: 'POST', body: listing({ category: 'hobby', priceType: 'negotiable' }) })).data.field, 'priceType');
+
+    const job = await create(seller, { title: 'Продавец в магазин', category: 'jobs', phone: '77030000041', priceType: 'fixed', price: 250000, unit: 'month' });
+    const setJob = (price) =>
+      call(`/api/listings/${job}`, { token: seller, method: 'PUT', body: listing({ title: 'Продавец в магазин', category: 'jobs', phone: '77030000041', priceType: 'fixed', price, unit: 'month' }) });
+    assert.equal((await setJob(200000)).status, 200);
+    assert.deepEqual([(await read(job)).item.unit, (await read(job)).item.oldPrice], ['month', 0]);
+    assert.equal((await read(job)).same.length, 0);
+
+    // договорная цена не попадает под «цена до» и не считается самой дешёвой
+    const ask = await create(seller, { title: 'Грузчики', category: 'services', phone: '77030000041', priceType: 'negotiable' });
+    const q = async (p) => (await call(`/api/listings?${new URLSearchParams({ cat: 'services', ...p })}`)).data.items.map((i) => i.id);
+    assert.deepEqual(await q({ type: 'negotiable' }), [ask, item]);
+    assert.deepEqual(await put({ unit: 'hour', price: 7000 }), ['fixed', 'hour', 7000, 0]);
+    assert.deepEqual(await q({ max: 100000 }), [item]);
+    assert.deepEqual(await q({ sort: 'cheap' }), [item, ask]);
+    assert.equal((await call('/api/price-hint?' + new URLSearchParams({ title: 'Ремонт стиральных машин', cat: 'services' }))).data.count, 0);
+  });
+
   await test('помощник поиска: разбор просьбы без нейросети', async () => {
     const parsed = (text) => {
       const f = basicFilters(text);

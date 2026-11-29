@@ -29,7 +29,8 @@ const STATEMENTS = [
     hide_reason TEXT NOT NULL DEFAULT '',
     ban_status TEXT NOT NULL DEFAULT '',
     hidden_from TEXT NOT NULL DEFAULT '',
-    held TEXT NOT NULL DEFAULT ''
+    held TEXT NOT NULL DEFAULT '',
+    unit TEXT NOT NULL DEFAULT ''
   )`,
   `CREATE INDEX IF NOT EXISTS listings_feed ON listings (status, bumped_at DESC)`,
   `CREATE INDEX IF NOT EXISTS listings_city ON listings (status, city, bumped_at DESC)`,
@@ -146,6 +147,8 @@ const COLUMNS = {
     hide_reason: "TEXT NOT NULL DEFAULT ''", ban_status: "TEXT NOT NULL DEFAULT ''", hidden_from: "TEXT NOT NULL DEFAULT ''",
     // ждёт модератора из-за стоп-слов: 'new' — ещё не публиковалось, 'edit' — после изменения
     held: "TEXT NOT NULL DEFAULT ''",
+    // за что цена у услуг и работы: час, день, м², месяц, смена
+    unit: "TEXT NOT NULL DEFAULT ''",
   },
   bans: { until: 'INTEGER NOT NULL DEFAULT 0', owner: "TEXT NOT NULL DEFAULT ''" },
   shops: { ban_status: "TEXT NOT NULL DEFAULT ''" },

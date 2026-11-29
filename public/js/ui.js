@@ -11,11 +11,20 @@ export const esc = (value) =>
 
 export const money = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₸`;
 
-export function priceText(item) {
+function priceMain(item) {
   if (item.priceType === 'free') return t('free');
+  if (item.priceType === 'negotiable') return t('negotiable');
   if (item.priceType === 'exchange' && !item.price) return t('exchange');
   return money(item.price);
 }
+// «в месяц», «за час» — есть только у услуг и работы.
+const unitText = (item) => (item.unit && item.price ? t(`per_${item.unit}`) : '');
+export const priceText = (item) => [priceMain(item), unitText(item)].filter(Boolean).join(' ');
+// То же для крупной цены: «за что» набрано мельче.
+export const priceHtml = (item) => {
+  const unit = unitText(item);
+  return `${esc(priceMain(item))}${unit ? ` <small>${esc(unit)}</small>` : ''}`;
+};
 
 export const cityName = (id) => label(CITIES.find((c) => c.id === id));
 export const areaName = (city, id) => label(AREAS[city]?.find((a) => a.id === id));
@@ -179,24 +188,26 @@ export const cityOptions = () =>
 
 export function cardHtml(item) {
   const on = favorites.has(item.id);
-  const place = placeText(item);
+  // улица есть на странице объявления; в карточке она только обрезалась
+  const place = [cityName(item.city), areaName(item.city, item.area)].filter(Boolean).join(', ');
   return `
     <article class="card${wasCheaper(item) ? ' drop' : ''}">
       <span class="card-photo">${
         item.photo
           ? `<img src="/p/${item.photo}/t" alt="" loading="lazy" decoding="async">`
           : icon('camera', 'ph')
-      }${wasCheaper(item) ? `<b class="drop-badge">${esc(t('priceDown'))}</b>` : ''}</span>
+      }${item.condition ? `<b class="cond-badge"><span class="sr-only">${esc(t('condition'))}: </span>${esc(t(item.condition))}</b>` : ''}${
+        wasCheaper(item) ? `<b class="drop-badge">${esc(t('priceDown'))}</b>` : ''
+      }</span>
       <div class="card-head">
         <h3><a href="/item/${item.id}">${esc(item.title)}</a></h3>
         <button class="heart" data-fav="${item.id}" aria-pressed="${on}" aria-label="${esc(t(on ? 'fromFav' : 'toFav'))}">${icon('heart')}</button>
       </div>
-      <p class="card-price">${esc(priceText(item))}${
+      <p class="card-price">${priceHtml(item)}${
         wasCheaper(item) ? ` <s><span class="sr-only">${esc(t('oldPrice'))} </span>${esc(money(item.oldPrice))}</s>` : ''
       }</p>
-      <p class="card-meta card-date">${icon('clock')}<span>${esc(dateText(item.bumpedAt))}</span></p>
-      <p class="card-meta card-place">${icon('pin')}<span>${esc(place)}</span></p>
-      ${item.condition ? `<p class="card-cond">${esc(t('state'))}: ${esc(t(item.condition))}</p>` : ''}
+      <p class="card-meta card-place">${esc(place)}</p>
+      <p class="card-meta card-date">${esc(dateText(item.bumpedAt))}</p>
     </article>`;
 }
 
