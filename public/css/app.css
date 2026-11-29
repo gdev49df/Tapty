@@ -638,6 +638,7 @@ body[data-page='chat'] #view { padding-bottom: 0; }
 .my-main small { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
 .my-main small .i { width: 14px; height: 14px; }
 .my-main small.st-active { color: var(--ok); }
+.my-main small.st-review { color: var(--accent-ink); font-weight: 600; }
 .my-photo { display: grid; place-items: center; width: 84px; height: 84px; flex: none; border-radius: var(--r); overflow: hidden; background: var(--surface); color: var(--muted); }
 .my-photo img { width: 100%; height: 100%; object-fit: cover; }
 /* статистика объявления */
