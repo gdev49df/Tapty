@@ -143,7 +143,16 @@ export default async function me({ root, alive, rerender }) {
       row('city', 'pin', t('city'), city ? cityName(city) : t('allKz')) +
       row('lang', 'globe', t('language'), lang() === 'kk' ? 'Қазақша' : 'Русский') +
       (standalone ? '' : row('install', 'download', t('install'))) +
-      [['rules', 'rules'], ['offer', 'doc_offer'], ['privacy', 'doc_privacy'], ['consent', 'doc_consent']]
+      [
+        ['rules', 'rules'],
+        ['offer', 'doc_offer'],
+        ['privacy', 'doc_privacy'],
+        ['consent', 'doc_consent'],
+        ['cookie', 'doc_cookie'],
+        ['delivery', 'doc_delivery'],
+        ['return', 'doc_return'],
+        ['contacts', 'doc_contacts'],
+      ]
         .map(([path, title]) => `<li><a href="/${path}">${icon('file')}<span>${esc(t(title))}</span><small></small>${icon('next')}</a></li>`)
         .join('');
     menu.onclick = async (e) => {

@@ -46,7 +46,7 @@ const ROUTES = [
   [/^\/chat\/(\d+)$/, chatPage, 'chats'],
   [/^\/me$/, me, 'me'],
   [/^\/rules$/, rules, 'me'],
-  [/^\/(offer|privacy|consent)$/, legal, 'me'],
+  [/^\/(offer|privacy|consent|cookie|delivery|return|contacts)$/, legal, 'me'],
   [/^\/admin$/, admin, ''],
 ];
 

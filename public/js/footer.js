@@ -19,7 +19,13 @@ function draw() {
       </div>
       ${column(t('forBuyers'), [['/', t('allAds')], ['/fav', t('fav')], ['/chats', t('messages')]])}
       ${column(t('forSellers'), [['/new', t('postAd')], ['/me', t('myAds')], ['/shop', t('shopOpen')]])}
-      ${column(t('help'), [['/rules', t('rules')], ['/offer', t('doc_offer')], ['/privacy', t('doc_privacy')], ['/consent', t('doc_consent')]])}
+      ${column(t('help'), [
+        ['/rules', t('rules')],
+        ['/offer', t('doc_offer')],
+        ['/privacy', t('doc_privacy')],
+        ['/consent', t('doc_consent')],
+        ['/contacts', t('doc_contacts')],
+      ])}
       <p class="foot-credit">Разработано gDev</p>
     </div>`;
 }
