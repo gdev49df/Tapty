@@ -12,6 +12,8 @@ import item from './pages/item.js';
 import post from './pages/post.js';
 import fav from './pages/fav.js';
 import subscriptions from './pages/subscriptions.js';
+import cabinet from './pages/cabinet.js';
+import docs from './pages/docs.js';
 import me from './pages/me.js';
 import rules from './pages/rules.js';
 import legal from './pages/legal.js';
@@ -50,6 +52,8 @@ const ROUTES = [
   [/^\/store\/([^/]+)$/, shop, ''],
   [/^\/fav$/, fav, 'fav'],
   [/^\/subscriptions$/, subscriptions, 'me'],
+  [/^\/cabinet$/, cabinet, 'me'],
+  [/^\/docs$/, docs, 'me'],
   [/^\/chats$/, chats, 'chats'],
   [/^\/chat\/(\d+)$/, chatPage, 'chats'],
   [/^\/me$/, me, 'me'],

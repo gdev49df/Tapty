@@ -12,9 +12,8 @@ export default async function me({ root, alive, rerender }) {
     <div class="page-head"><h1>${esc(t('me'))}</h1></div>
     <div class="narrow">
       <section class="account"></section>
-      <section><h2>${esc(t('myAds'))}</h2><div class="mine"><p class="muted">…</p></div></section>
-      <section><h2>${esc(t('settings'))}</h2><ul class="menu"></ul></section>
-      <section><h2>${esc(t('support'))}</h2><ul class="menu"><li><a href="https://t.me/ssllxxxas" target="_blank" rel="noopener">${icon('chat')}<span>${esc(t('supportTg'))}</span><small></small>${icon('next')}</a></li></ul></section>
+      <div class="groups"></div>
+      <section id="ads" hidden><h2>${esc(t('myAds'))}</h2><div class="mine"><p class="muted">…</p></div></section>
       <p class="credit">Разработано gDev</p>
     </div>`;
 
@@ -33,10 +32,6 @@ export default async function me({ root, alive, rerender }) {
           <button class="icon-btn" data-logout aria-label="${esc(t('logout'))}">${icon('logout')}</button>
         </div>
         <ul class="menu">
-          <li><a href="/subscriptions">${icon('heart')}<span>${esc(t('mySubs'))}</span><small></small>${icon('next')}</a></li>
-          <li><a href="/shop" data-shop>${icon('store')}<span>${esc(t('shopOpen'))}</span><small></small>${icon('next')}</a></li>
-        </ul>
-        <ul class="menu">
           ${
             user.google
               ? ''
@@ -45,6 +40,8 @@ export default async function me({ root, alive, rerender }) {
           }
           <li><button class="danger" data-security="delete">${icon('trash')}<span>${esc(t('deleteAccount'))}</span><small></small>${icon('next')}</button></li>
         </ul>`;
+      drawMenu(user);
+      $('#ads', root).hidden = false;
       const security = { password: () => passwordSheet(user), code: () => codeSheet(user, rerender), delete: () => deleteSheet(user, rerender) };
       $$('[data-security]', account).forEach((b) => {
         b.onclick = security[b.dataset.security];
@@ -57,7 +54,7 @@ export default async function me({ root, alive, rerender }) {
       api('/shop')
         .then(({ shop }) => {
           if (!alive() || !shop) return;
-          const row = $('[data-shop]', account);
+          const row = $('[data-shop]', root);
           $('span', row).textContent = t('shopMine');
           const state = $('small', row);
           state.textContent = t(`shopSt_${shop.status}`);
@@ -73,7 +70,7 @@ export default async function me({ root, alive, rerender }) {
     if (!alive()) return;
     account.innerHTML = `<p class="muted">${esc(errorText(e))}</p>`;
   }
-  await loadMine();
+  if (!$('#ads', root).hidden) await loadMine();
 
   async function loadMine() {
     let items;
@@ -86,6 +83,8 @@ export default async function me({ root, alive, rerender }) {
       return;
     }
     if (!alive()) return;
+    const count = $('[data-ads-count]', root);
+    if (count) count.textContent = items.length || '';
     if (!items.length) {
       list.innerHTML = `<p class="muted">${esc(t('noAds'))}</p><a class="btn" href="/new">${icon('plus')}${esc(t('postAd'))}</a>`;
       return;
@@ -142,31 +141,36 @@ export default async function me({ root, alive, rerender }) {
     askDeleteListing(run);
   });
 
-  function drawMenu() {
-    const menu = $('.menu', root);
+  function drawMenu(user = null) {
+    const menu = $('.groups', root);
     const city = store.get('city', '');
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-    const row = (name, ic, text, value = '') =>
-      `<li><button data-menu="${name}">${icon(ic)}<span>${esc(text)}</span><small>${esc(value)}</small>${icon('next')}</button></li>`;
-    menu.innerHTML =
-      row('city', 'pin', t('city'), city ? cityName(city) : t('allKz')) +
-      row('lang', 'globe', t('language'), lang() === 'kk' ? 'Қазақша' : 'Русский') +
-      row('theme', 'moon', t('theme'), t({ auto: 'themeAuto', light: 'themeLight', dark: 'themeDark' }[themeMode()])) +
-      (standalone ? '' : row('install', 'download', t('install'))) +
-      [
-        ['rules', 'rules'],
-        ['offer', 'doc_offer'],
-        ['privacy', 'doc_privacy'],
-        ['consent', 'doc_consent'],
-        ['cookie', 'doc_cookie'],
-        ['delivery', 'doc_delivery'],
-        ['return', 'doc_return'],
-        ['contacts', 'doc_contacts'],
-      ]
-        .map(([path, title]) => `<li><a href="/${path}">${icon('file')}<span>${esc(t(title))}</span><small></small>${icon('next')}</a></li>`)
-        .join('');
+    const inner = (ic, text, value, extra = '') => `${icon(ic)}<span>${esc(text)}</span><small${extra}>${esc(value)}</small>${icon('next')}`;
+    const link = (href, ic, text, value = '', attrs = '') => `<li><a href="${href}"${attrs}>${inner(ic, text, value)}</a></li>`;
+    const row = (name, ic, text, value = '') => `<li><button data-menu="${name}">${inner(ic, text, value)}</button></li>`;
+    const group = (title, rows) => `<section><h2>${esc(title)}</h2><ul class="menu">${rows.join('')}</ul></section>`;
+    menu.innerHTML = [
+      user &&
+        group(t('gSell'), [
+          `<li><a href="/shop" data-shop>${inner('store', t('shopProfile'), '')}</a></li>`,
+          `<li><button data-menu="ads">${icon('grid')}<span>${esc(t('myAds'))}</span><small data-ads-count></small>${icon('next')}</button></li>`,
+          link('/cabinet', 'sliders', t('cabinet')),
+        ]),
+      user && group(t('gBuy'), [link('/fav', 'heart', t('fav')), link('/subscriptions', 'pushpin', t('mySubs')), link('/chats', 'chat', t('messages'))]),
+      group(t('gLook'), [
+        row('theme', 'moon', t('themeSite'), t({ auto: 'themeAuto', light: 'themeLight', dark: 'themeDark' }[themeMode()])),
+        row('lang', 'globe', t('language'), lang() === 'kk' ? 'Қазақша' : 'Русский'),
+        row('city', 'pin', t('city'), city ? cityName(city) : t('allKz')),
+        standalone ? '' : row('install', 'download', t('install')),
+      ]),
+      group(t('support'), [link('https://t.me/ssllxxxas', 'chat', t('supportTg'), '', ' target="_blank" rel="noopener"')]),
+      group(t('gInfo'), [link('/docs', 'file', t('allDocs'))]),
+    ]
+      .filter(Boolean)
+      .join('');
     menu.onclick = async (e) => {
       const name = e.target.closest('[data-menu]')?.dataset.menu;
+      if (name === 'ads') $('#ads', root).scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (name === 'city') {
         const value = await pick(t('chooseCity'), [{ value: '', label: t('allKz') }, ...cityOptions()], city);
         if (value !== undefined) (store.set('city', value), rerender());
@@ -177,7 +181,10 @@ export default async function me({ root, alive, rerender }) {
       }
       if (name === 'theme') {
         const value = await pick(t('theme'), [{ value: 'auto', label: t('themeAuto') }, { value: 'light', label: t('themeLight') }, { value: 'dark', label: t('themeDark') }], themeMode());
-        if (value) (setTheme(value), drawMenu());
+        if (value) {
+          setTheme(value);
+          $('[data-menu="theme"] small', root).textContent = t({ auto: 'themeAuto', light: 'themeLight', dark: 'themeDark' }[themeMode()]);
+        }
       }
       if (name === 'install') install();
     };
