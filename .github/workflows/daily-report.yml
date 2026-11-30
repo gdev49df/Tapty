@@ -1,0 +1,39 @@
+# Каждый день в 18:00 по Астане проверяет сайт и присылает отчёт в Telegram.
+# Нужны два секрета репозитория (Settings → Secrets and variables → Actions):
+#   TELEGRAM_BOT_TOKEN — токен бота от @BotFather
+#   TELEGRAM_CHAT_ID   — номер чата, куда писать (бот сам не может писать по @имени)
+name: Ежедневный отчёт
+on:
+  schedule:
+    - cron: '0 13 * * *' # 13:00 UTC = 18:00 в Астане
+  workflow_dispatch:
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Проверить сайт и отправить отчёт
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then
+            echo "::error::Нет секретов TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID"
+            exit 1
+          fi
+          base=https://tapty.gdev.uk
+          ok=1
+          lines=""
+          for path in / /api/config /api/listings /sitemap.xml; do
+            out=$(curl -s -o /dev/null -w "%{http_code} %{time_total}" --max-time 20 "$base$path" || echo "000 0")
+            code=${out% *}
+            ms=$(awk "BEGIN { printf \"%d\", ${out#* } * 1000 }")
+            mark="✅"
+            if [ "$code" != 200 ]; then mark="❌"; ok=0; elif [ "$ms" -gt 3000 ]; then mark="⚠️"; fi
+            lines="${lines}${mark} ${path}: ${code}, ${ms} мс"$'\n'
+          done
+          if [ "$ok" = 1 ]; then head="сайт работает"; else head="СЛОМАЛОСЬ, проверьте"; fi
+          curl -s -o /dev/null -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" \
+            --data-urlencode "text=tapty.: ${head}"$'\n\n'"${lines}"
+          [ "$ok" = 1 ]

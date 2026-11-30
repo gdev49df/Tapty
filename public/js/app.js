@@ -111,7 +111,7 @@ async function render({ restored = false } = {}) {
   // адрес с /kk/ всегда на казахском
   if (path.startsWith('/kk/') && lang() !== 'kk') store.set('lang', 'kk');
   document.documentElement.lang = lang();
-  document.title = 'Tapty';
+  document.title = 'Tapty. — Kazakhstan Marketplace';
   document.body.dataset.page = isItem ? 'item' : page === chatPage || page === assistant ? 'chat' : page === admin ? 'admin' : path === '/' ? 'home' : path === '/search' || page === catPage || page === cityPage ? 'search' : '';
   chrome(tab);
   // В переписке полоса выдавила бы поле ввода за экран.
