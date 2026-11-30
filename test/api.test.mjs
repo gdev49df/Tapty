@@ -1337,6 +1337,17 @@ try {
     assert.deepEqual((await req(`/api/listings/${goods}`, rival)).data.seller.shop, { id, name: 'Уютный дом', logo });
     assert.equal((await req(`/api/listings/${goods}/seller`, rival)).data.seller.shop.id, id);
 
+    // подписки на магазин: свои и чужие, вход обязателен
+    assert.equal((await call(`/api/shops/${id}/follow`, { method: 'PUT' })).status, 401);
+    assert.equal((await call(`/api/shops/${id}/follow`, { token: owner, method: 'PUT' })).status, 400);
+    assert.equal(page.shop.following, false);
+    assert.equal((await call(`/api/shops/${id}/follow`, { token: rival, method: 'PUT' })).data.following, true);
+    assert.equal((await req(`/api/shops/${id}`, rival)).data.shop.following, true);
+    assert.deepEqual((await req('/api/follows', rival)).data.items.map((i) => i.id), [goods]);
+    assert.deepEqual((await req('/api/follows', owner)).data.items, []);
+    assert.equal((await call(`/api/shops/${id}/follow`, { token: rival, method: 'DELETE' })).data.following, false);
+    assert.deepEqual((await req('/api/follows', rival)).data.items, []);
+
     // короткая ссылка: по имени в любом написании, и превью для мессенджеров
     assert.equal(page.shop.slug, 'уютный-дом');
     for (const slug of ['уютный-дом', 'Уютный%20дом', 'уютныйдом']) assert.equal((await req(`/api/shops/${slug}`, rival)).data.shop.id, id, slug);

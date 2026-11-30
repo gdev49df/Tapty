@@ -7,6 +7,7 @@ import { SESSION_DAYS, changePassword, deleteAccount, googleAuth, recover, regis
 import * as chat from './chat.js';
 import * as reviews from './reviews.js';
 import * as favorites from './favorites.js';
+import * as follows from './follows.js';
 import * as shops from './shops.js';
 import * as panel from './panel.js';
 import { getSettings, isDown, publicConfig, saveSettings, siteSettings } from './site.js';
@@ -162,6 +163,10 @@ async function api(request, env, ctx, url) {
       return res;
     }
     if (method === 'DELETE') return shops.deleteShop(env, who);
+  }
+  if (method === 'GET' && path === '/follows') return follows.listFollows(env, who);
+  if ((method === 'PUT' || method === 'DELETE') && (m = /^\/shops\/(\d{1,12})\/follow$/.exec(path))) {
+    return follows.setFollow(env, Number(m[1]), method === 'PUT', who);
   }
   if (method === 'GET' && (m = /^\/shops\/([^/]{1,100})$/.exec(path))) return shops.shopPage(env, decode(m[1]), who);
   if (method === 'POST' && (m = /^\/shops\/(\d{1,12})\/contact$/.exec(path))) return shops.shopContact(env, Number(m[1]), who);

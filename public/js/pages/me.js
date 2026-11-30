@@ -14,6 +14,7 @@ export default async function me({ root, alive, rerender }) {
       <section class="account"></section>
       <section><h2>${esc(t('myAds'))}</h2><div class="mine"><p class="muted">…</p></div></section>
       <section><h2>${esc(t('settings'))}</h2><ul class="menu"></ul></section>
+      <section><h2>${esc(t('support'))}</h2><ul class="menu"><li><a href="https://t.me/ssllxxxas" target="_blank" rel="noopener">${icon('chat')}<span>${esc(t('supportTg'))}</span><small></small>${icon('next')}</a></li></ul></section>
       <p class="credit">Разработано gDev</p>
     </div>`;
 
@@ -32,6 +33,7 @@ export default async function me({ root, alive, rerender }) {
           <button class="icon-btn" data-logout aria-label="${esc(t('logout'))}">${icon('logout')}</button>
         </div>
         <ul class="menu">
+          <li><a href="/subscriptions">${icon('heart')}<span>${esc(t('mySubs'))}</span><small></small>${icon('next')}</a></li>
           <li><a href="/shop" data-shop>${icon('store')}<span>${esc(t('shopOpen'))}</span><small></small>${icon('next')}</a></li>
         </ul>
         <ul class="menu">

@@ -1,9 +1,9 @@
 // Страница магазина: кто он, где находится и все его объявления.
-import { api } from '../api.js';
+import { api, auth } from '../api.js';
 import { icon } from '../icons.js';
 import { shareSheet } from '../share.js';
 import { adsCount, reviewsCount, t } from '../i18n.js';
-import { $, cardHtml, cityName, copyText, emptyState, errorText, esc, phoneText, ratingText, shopBadge, shopLogo, sinceText, skeleton, stars, sheet, verifiedBadge } from '../ui.js';
+import { $, cardHtml, cityName, copyText, emptyState, errorText, esc, phoneText, ratingText, shopBadge, shopLogo, sinceText, skeleton, stars, sheet, toast, verifiedBadge } from '../ui.js';
 
 // Карточка магазина: на странице магазина и в предпросмотре у модератора.
 export function shopCard(shop, seller, ads, { reviewsAt = '', actions = '' } = {}) {
@@ -60,6 +60,7 @@ export default async function shopPage({ root, params, alive, back }) {
   const actions = `
       <div class="shop-actions">
         ${shop.mine ? `<a class="btn" href="/shop">${icon('edit')}${esc(t('edit'))}</a>` : `<button type="button" class="btn" data-call>${icon('phone')}${esc(t('shopPhoneShow'))}</button>`}
+        ${shop.mine ? '' : `<button type="button" class="btn ghost" data-follow aria-pressed="${Boolean(shop.following)}">${esc(t(shop.following ? 'following' : 'follow'))}</button>`}
         <button type="button" class="btn ghost" data-share>${icon('share')}${esc(t('share'))}</button>
       </div>`;
   // с карточки магазина оценка ведёт к отзывам продавца
@@ -67,6 +68,20 @@ export default async function shopPage({ root, params, alive, back }) {
   box.innerHTML = `
     ${shopCard(shop, seller, items.length, { reviewsAt, actions })}
     ${items.length ? `<div class="grid">${items.map(cardHtml).join('')}</div>` : `<p class="muted">${esc(t('shopEmpty'))}</p>`}`;
+
+  const followBtn = $('[data-follow]', box);
+  if (followBtn)
+    followBtn.onclick = async () => {
+      if (!auth.signedIn()) return toast(t('authSubs'));
+      const on = followBtn.getAttribute('aria-pressed') !== 'true';
+      try {
+        await api(`/shops/${id}/follow`, { method: on ? 'PUT' : 'DELETE' });
+        followBtn.setAttribute('aria-pressed', on);
+        followBtn.textContent = t(on ? 'following' : 'follow');
+      } catch (e) {
+        toast(errorText(e));
+      }
+    };
 
   $('[data-share]', box).onclick = () =>
     shareSheet({

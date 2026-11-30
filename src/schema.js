@@ -137,6 +137,9 @@ const STATEMENTS = [
   // отклонённая заявка название не занимает
   `CREATE UNIQUE INDEX IF NOT EXISTS shops_name ON shops (name_key) WHERE status != 'rejected'`,
   `CREATE INDEX IF NOT EXISTS shops_status ON shops (status, updated_at)`,
+  // подписки на магазины: новые объявления подписанных магазинов собираются на странице «Мои подписки»
+  `CREATE TABLE IF NOT EXISTS shop_follows (user_id TEXT NOT NULL, shop_id INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, shop_id))`,
+  `CREATE INDEX IF NOT EXISTS shop_follows_shop ON shop_follows (shop_id)`,
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
 ];
 

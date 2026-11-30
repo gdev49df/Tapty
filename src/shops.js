@@ -7,6 +7,7 @@ import { requireUser } from './auth.js';
 import { deletePhotos } from './photos.js';
 import { sellerAds, sellerInfo } from './listings.js';
 import { isBanned } from './bans.js';
+import { isFollowing } from './follows.js';
 
 // Одно и то же название с другими пробелами, точками или регистром считается занятым.
 export const nameKey = (name) => normalizeText(name).replace(/[^\p{L}\p{N}]/gu, '');
@@ -149,11 +150,12 @@ export async function findOpen(env, key) {
   return row;
 }
 
-export async function shopPage(env, key, { owner }) {
+export async function shopPage(env, key, who) {
+  const { owner } = who;
   const row = await findOpen(env, key);
   const [info, items] = await Promise.all([sellerInfo(env, row.owner), sellerAds(env, row.owner)]);
   const { rating, reviews, verified, count } = info;
-  return json({ shop: { ...view(row), mine: owner === row.owner }, seller: { rating, reviews, verified, count }, items });
+  return json({ shop: { ...view(row), mine: owner === row.owner, following: await isFollowing(env, row.id, who) }, seller: { rating, reviews, verified, count }, items });
 }
 
 // Номер отдаётся по нажатию, с теми же пределами, что и номера из объявлений.

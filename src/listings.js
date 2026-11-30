@@ -229,6 +229,18 @@ export async function sellerAds(env, owner) {
   return results.map(card);
 }
 
+// Свежие объявления магазинов, на которые подписан пользователь.
+export async function followedAds(env, user) {
+  const { results } = await env.DB.prepare(
+    `SELECT ${CARD} FROM listings WHERE ${LIVE} AND owner IN
+       (SELECT s.owner FROM shop_follows f JOIN shops s ON s.id = f.shop_id WHERE f.user_id = ? AND s.status = 'approved')
+     ORDER BY id DESC LIMIT 60`
+  )
+    .bind(now(), user)
+    .all();
+  return results.map(card);
+}
+
 // Открытый магазин продавца для подписи в объявлении; null, если его нет.
 const shopOf = (env, owner) =>
   env.DB.prepare("SELECT id, name, NULLIF(logo, '') AS logo FROM shops WHERE owner = ? AND status = 'approved'").bind(owner).first();
