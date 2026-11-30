@@ -20,6 +20,8 @@ import { closeViewer } from './viewer.js';
 import { paintUnread, refreshUnread } from './unread.js';
 import seller from './pages/seller.js';
 import shop from './pages/shop.js';
+import { catPage, cityPage } from './pages/landing.js';
+import { store } from './store.js';
 import myShop from './pages/myshop.js';
 import { footer } from './footer.js';
 import { promo } from './promo.js';
@@ -34,6 +36,8 @@ if (location.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includ
 const ROUTES = [
   [/^\/$/, home, 'home'],
   [/^\/search$/, search, 'home'],
+  [/^(\/kk)?\/cat\/([a-z_]+)(?:\/([a-z]+))?$/, catPage, 'home'],
+  [/^(\/kk)?\/city\/([a-z]+)$/, cityPage, 'home'],
   [/^\/assistant$/, assistant, 'home'],
   [/^\/new$/, post, 'new'],
   [/^\/edit\/(\d+)$/, post, 'me'],
@@ -104,9 +108,11 @@ async function render({ restored = false } = {}) {
   const [re, page, tab] = route;
   const isItem = page === item;
 
+  // адрес с /kk/ всегда на казахском
+  if (path.startsWith('/kk/') && lang() !== 'kk') store.set('lang', 'kk');
   document.documentElement.lang = lang();
   document.title = 'Tapty';
-  document.body.dataset.page = isItem ? 'item' : page === chatPage || page === assistant ? 'chat' : page === admin ? 'admin' : path === '/' ? 'home' : path === '/search' ? 'search' : '';
+  document.body.dataset.page = isItem ? 'item' : page === chatPage || page === assistant ? 'chat' : page === admin ? 'admin' : path === '/' ? 'home' : path === '/search' || page === catPage || page === cityPage ? 'search' : '';
   chrome(tab);
   // В переписке полоса выдавила бы поле ввода за экран.
   promo.update(page !== chatPage && page !== assistant && page !== admin);

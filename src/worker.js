@@ -15,6 +15,7 @@ import { draftFromPhoto } from './ai.js';
 import { assist } from './assistant.js';
 import { CITIES } from '../public/js/catalog.js';
 import { render, shell } from './pages.js';
+import * as seo from './seo.js';
 
 let salt = null;
 async function ipHash(request, env) {
@@ -276,6 +277,14 @@ export default {
       if (request.method === 'GET' && (m = /^\/item\/(\d{1,12})$/.exec(path))) {
         await ensureSchema(env);
         return await itemPage(request, env, url, Number(m[1]));
+      }
+      if (request.method === 'GET' && path === '/sitemap.xml') {
+        await ensureSchema(env);
+        return await seo.sitemap(env, url);
+      }
+      if (request.method === 'GET' && (m = seo.parse(path))) {
+        await ensureSchema(env);
+        return await seo.seoPage(env, url, m);
       }
       if (request.method === 'GET' && (m = /^\/(?:store|shop)\/([^/]{1,100})\/?$/.exec(path))) {
         await ensureSchema(env);

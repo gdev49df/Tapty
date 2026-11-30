@@ -346,6 +346,34 @@ try {
     }
   });
 
+  await test('страницы категорий и городов на двух языках и карта сайта', async () => {
+    const find = async (path) => {
+      const r = await fetch(BASE + path, { headers: { accept: 'text/html' } });
+      return [r.status, await r.text()];
+    };
+    const [status, ru] = await find('/cat/electronics');
+    assert.equal(status, 200);
+    assert.match(ru, /<title>Телефоны и электроника — объявления \| tapty\.<\/title>/);
+    assert.match(ru, /<link rel="canonical" href="[^"]*\/cat\/electronics">/);
+    assert.match(ru, /hreflang="kk" href="[^"]*\/kk\/cat\/electronics"/);
+    assert.match(ru, /<h1>Телефоны и электроника<\/h1>/);
+    const [, kk] = await find('/kk/cat/electronics/astana');
+    assert.match(kk, /<html lang="kk"/);
+    assert.match(kk, /<title>Телефондар мен электроника, Астана — хабарландырулар \| tapty\.<\/title>/);
+    // страница без объявлений не попадает в поиск
+    const [, empty] = await find('/city/turkistan');
+    assert.match(empty, /<meta name="robots" content="noindex">/);
+    // неизвестные названия — обычная оболочка сайта без своего заголовка
+    const [, unknown] = await find('/cat/moon');
+    assert.doesNotMatch(unknown, /rel="canonical"/);
+    const map = await fetch(`${BASE}/sitemap.xml`);
+    assert.equal(map.status, 200);
+    assert.match(map.headers.get('content-type'), /xml/);
+    const xml = await map.text();
+    assert.match(xml, /<loc>[^<]*\/item\/\d+<\/loc>/);
+    assert.doesNotMatch(xml, /turkistan/);
+  });
+
   const adminHeaders = { 'x-admin-key': encodeURIComponent('секрет-админа') };
   const admin = (path, body, method = body ? 'POST' : 'GET') => call(`/api/admin/${path}`, { method, body, headers: adminHeaders });
   const moderate = (item, action, reason) => admin('listings', { ids: [item], action, reason });
@@ -1291,6 +1319,7 @@ try {
     assert.match(link.data, new RegExp(`og:image" content="[^"]*/p/${logo}`));
     assert.match((await call(`/shop/${id}`)).data, /Уютный дом — магазин на tapty/);
     assert.doesNotMatch((await call('/store/нет-такого')).data, /магазин на tapty/);
+    assert.match(await (await fetch(`${BASE}/sitemap.xml`)).text(), /<loc>[^<]*\/store\/%D1%83%D1%8E%D1%82%D0%BD%D1%8B%D0%B9-%D0%B4%D0%BE%D0%BC<\/loc>/);
 
     // у открытого магазина название не меняется, остальное правится сразу
     assert.equal((await save(owner, { name: 'Другое имя', logo })).data.error, 'shop_name_locked');
