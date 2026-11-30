@@ -106,7 +106,6 @@ export default function assistant({ root, query, alive, back, restored, onLeave 
       </div>
       <div class="messages" role="log" aria-live="polite">
         <div class="ai-welcome">
-          <img src="/img/logo-big.webp" alt="" width="112" height="112">
           <h2>${esc(t('aiWelcome'))}</h2>
           <p>${esc(t('aiHello'))}</p>
           <div class="ai-ideas">${IDEAS.map(
