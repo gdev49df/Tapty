@@ -337,7 +337,7 @@ try {
 
   await test('превью ссылки и обычные страницы', async () => {
     const page = await call(`/item/${id}`);
-    assert.match(page.data, /<title>Tapty[^<]*<\/title>/);
+    assert.match(page.data, /<title>[^<]*tapty\.<\/title>/);
     assert.match(page.data, new RegExp(`/p/${photo}`));
     for (const path of ['/', '/search', '/me', '/new', '/chats', '/chat/1', `/seller/${id}`]) {
       const r = await fetch(BASE + path, { headers: { accept: 'text/html', 'sec-fetch-mode': 'navigate' } });
@@ -1281,6 +1281,16 @@ try {
     assert.equal((await req(`/api/shops/${id}/contact`, rival, {})).data.phone, '77080000002');
     assert.deepEqual((await req(`/api/listings/${goods}`, rival)).data.seller.shop, { id, name: 'Уютный дом', logo });
     assert.equal((await req(`/api/listings/${goods}/seller`, rival)).data.seller.shop.id, id);
+
+    // короткая ссылка: по имени в любом написании, и превью для мессенджеров
+    assert.equal(page.shop.slug, 'уютный-дом');
+    for (const slug of ['уютный-дом', 'Уютный%20дом', 'уютныйдом']) assert.equal((await req(`/api/shops/${slug}`, rival)).data.shop.id, id, slug);
+    assert.equal((await req('/api/shops/нет-такого', rival)).status, 404);
+    const link = await call(`/store/${encodeURIComponent('уютный-дом')}`);
+    assert.match(link.data, /<title>Уютный дом — магазин на tapty\.<\/title>/);
+    assert.match(link.data, new RegExp(`og:image" content="[^"]*/p/${logo}`));
+    assert.match((await call(`/shop/${id}`)).data, /Уютный дом — магазин на tapty/);
+    assert.doesNotMatch((await call('/store/нет-такого')).data, /магазин на tapty/);
 
     // у открытого магазина название не меняется, остальное правится сразу
     assert.equal((await save(owner, { name: 'Другое имя', logo })).data.error, 'shop_name_locked');

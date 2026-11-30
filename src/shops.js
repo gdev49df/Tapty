@@ -9,10 +9,14 @@ import { sellerAds, sellerInfo } from './listings.js';
 import { isBanned } from './bans.js';
 
 // Одно и то же название с другими пробелами, точками или регистром считается занятым.
-const nameKey = (name) => normalizeText(name).replace(/[^\p{L}\p{N}]/gu, '');
+export const nameKey = (name) => normalizeText(name).replace(/[^\p{L}\p{N}]/gu, '');
+// Короткое имя для ссылки: «Мир Книг!» → «мир-книг». Находится по тому же ключу, что и название,
+// поэтому «мир-книг», «мирКниг» и «мир книг» ведут в один магазин.
+export const slugOf = (name) => normalizeText(name).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60);
 
 const view = (row) => ({
   id: row.id,
+  slug: slugOf(row.name),
   name: row.name,
   about: row.about,
   city: row.city,
@@ -130,19 +134,23 @@ export async function deleteShop(env, { user, owner }) {
 }
 
 // Магазин виден всем, только пока открыт, а владелец и номер не заблокированы.
-async function findOpen(env, id) {
+// Ищется по номеру или по короткому имени из ссылки /store/имя.
+export async function findOpen(env, key) {
+  const byId = /^\d{1,12}$/.test(String(key));
+  const k = byId ? Number(key) : nameKey(key);
+  if (!byId && k.length < 2) fail(404, 'not_found');
   const row = await env.DB.prepare(
-    `SELECT * FROM shops s WHERE id = ? AND status = 'approved'
+    `SELECT * FROM shops s WHERE ${byId ? 'id' : 'name_key'} = ? AND status = 'approved'
        AND NOT EXISTS (SELECT 1 FROM bans WHERE value IN (s.owner, s.phone))`
   )
-    .bind(id)
+    .bind(k)
     .first();
   if (!row) fail(404, 'not_found');
   return row;
 }
 
-export async function shopPage(env, id, { owner }) {
-  const row = await findOpen(env, id);
+export async function shopPage(env, key, { owner }) {
+  const row = await findOpen(env, key);
   const [info, items] = await Promise.all([sellerInfo(env, row.owner), sellerAds(env, row.owner)]);
   const { rating, reviews, verified, count } = info;
   return json({ shop: { ...view(row), mine: owner === row.owner }, seller: { rating, reviews, verified, count }, items });

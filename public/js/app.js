@@ -41,6 +41,7 @@ const ROUTES = [
   [/^\/seller\/(\d+)$/, seller, ''],
   [/^\/shop$/, myShop, 'me'],
   [/^\/shop\/(\d+)$/, shop, ''],
+  [/^\/store\/([^/]+)$/, shop, ''],
   [/^\/fav$/, fav, 'fav'],
   [/^\/chats$/, chats, 'chats'],
   [/^\/chat\/(\d+)$/, chatPage, 'chats'],

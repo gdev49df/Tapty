@@ -14,6 +14,7 @@ import { liftExpired, liftSometimes } from './bans.js';
 import { draftFromPhoto } from './ai.js';
 import { assist } from './assistant.js';
 import { CITIES } from '../public/js/catalog.js';
+import { render, shell } from './pages.js';
 
 let salt = null;
 async function ipHash(request, env) {
@@ -146,7 +147,7 @@ async function api(request, env, ctx, url) {
     if (method === 'PUT') return shops.saveShop(request, env, who);
     if (method === 'DELETE') return shops.deleteShop(env, who);
   }
-  if (method === 'GET' && (m = /^\/shops\/(\d{1,12})$/.exec(path))) return shops.shopPage(env, Number(m[1]), who);
+  if (method === 'GET' && (m = /^\/shops\/([^/]{1,100})$/.exec(path))) return shops.shopPage(env, decode(m[1]), who);
   if (method === 'POST' && (m = /^\/shops\/(\d{1,12})\/contact$/.exec(path))) return shops.shopContact(env, Number(m[1]), who);
   if (method === 'GET' && path === '/mine') return listings.listMine(env, who);
   if (method === 'GET' && (m = /^\/mine\/(\d{1,12})$/.exec(path))) return listings.getMine(env, Number(m[1]), who);
@@ -193,15 +194,45 @@ async function api(request, env, ctx, url) {
   fail(404, 'not_found');
 }
 
-// Ссылка на товар в мессенджере должна показывать фото, название и цену.
+function decode(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return fail(400, 'invalid');
+  }
+}
+
+// Ссылка на магазин в мессенджере: логотип, название, город и начало описания.
+async function shopLink(request, env, url, key) {
+  const page = await shell(env, url);
+  let row;
+  try {
+    row = await shops.findOpen(env, key);
+  } catch (e) {
+    if (e instanceof HttpError) return page;
+    throw e;
+  }
+  const city = CITIES.find((c) => c.id === row.city)?.ru || '';
+  const about = row.about.replace(/\s+/g, ' ').trim();
+  const canonical = `${url.origin}/store/${encodeURIComponent(shops.slugOf(row.name))}`;
+  return render(page, {
+    title: `${row.name} — магазин на tapty.`,
+    description: [city, about.length > 120 ? `${about.slice(0, 120)}…` : about].filter(Boolean).join(' · '),
+    url: canonical,
+    canonical,
+    image: row.logo ? `${url.origin}/p/${row.logo}` : `${url.origin}/icons/logo-share.png`,
+  });
+}
+
+// Ссылка на товар в мессенджере должна показывать фото, название, цену и город.
 async function itemPage(request, env, url, id) {
-  const shell = await env.ASSETS.fetch(new Request(new URL('/', url)));
+  const page = await shell(env, url);
   const row = await env.DB.prepare(
-    "SELECT title, price, price_type, unit, city, photos FROM listings WHERE id = ? AND status = 'active'"
+    "SELECT title, description, price, price_type, unit, city, photos FROM listings WHERE id = ? AND status = 'active'"
   )
     .bind(id)
     .first();
-  if (!row) return shell;
+  if (!row) return page;
   const per = { hour: ' в час', day: ' в день', m2: ' за м²', month: ' в месяц', shift: ' за смену' }[row.unit] || '';
   const price =
     row.price_type === 'free'
@@ -213,20 +244,14 @@ async function itemPage(request, env, url, id) {
           : 'Обмен';
   const city = CITIES.find((c) => c.id === row.city)?.ru || '';
   const photo = JSON.parse(row.photos)[0];
-  const meta = {
-    'og:title': `${row.title}, ${price}`,
-    'og:description': `${city}. Объявление на tapty.`,
-    'og:url': `${url.origin}/item/${id}`,
-    'og:image': photo ? `${url.origin}/p/${photo}` : `${url.origin}/icons/logo-share.png`,
-  };
-  return new HTMLRewriter()
-    .on('meta[property^="og:"]', {
-      element: (el) => {
-        const value = meta[el.getAttribute('property')];
-        if (value) el.setAttribute('content', value);
-      },
-    })
-    .transform(shell);
+  const text = row.description.replace(/\s+/g, ' ').trim();
+  return render(page, {
+    title: `${row.title} — ${price} | tapty.`,
+    description: [city, text.length > 110 ? `${text.slice(0, 110)}…` : text || 'Объявление на tapty.'].filter(Boolean).join(' · '),
+    url: `${url.origin}/item/${id}`,
+    canonical: `${url.origin}/item/${id}`,
+    image: photo ? `${url.origin}/p/${photo}` : `${url.origin}/icons/logo-share.png`,
+  });
 }
 
 // Отказы, по которым видно подбор или чужие попытки: они попадают в журнал воркера.
@@ -251,6 +276,10 @@ export default {
       if (request.method === 'GET' && (m = /^\/item\/(\d{1,12})$/.exec(path))) {
         await ensureSchema(env);
         return await itemPage(request, env, url, Number(m[1]));
+      }
+      if (request.method === 'GET' && (m = /^\/(?:store|shop)\/([^/]{1,100})\/?$/.exec(path))) {
+        await ensureSchema(env);
+        return await shopLink(request, env, url, decode(m[1]));
       }
       return env.ASSETS.fetch(request);
     } catch (e) {

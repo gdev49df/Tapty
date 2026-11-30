@@ -5,6 +5,7 @@ import { icon } from '../icons.js';
 import { adsCount, label, reviewsCount, t, viewsCount } from '../i18n.js';
 import { favorites } from '../favorites.js';
 import { openViewer } from '../viewer.js';
+import { shareSheet } from '../share.js';
 import { seen } from '../recent.js';
 import { $, $$, areaName, cardHtml, cityName, copyText, dateText, emptyState, errorText, esc, initial, money, phoneText, placeText, priceHtml, priceText, ratingText, sheet, shopBadge, shopLogo, sinceText, stars, toast, verifiedBadge, wasCheaper, hiddenWhy, reviewNote } from '../ui.js';
 
@@ -225,11 +226,12 @@ export default async function itemPage({ root, params, alive, back, go, rerender
     $('.g-next', root).onclick = () => gallery.scrollBy({ left: gallery.clientWidth, behavior: 'smooth' });
   }
 
-  $('[data-share]', root).onclick = async () => {
-    const data = { title: item.title, text: `${item.title}, ${priceText(item)}`, url: `${location.origin}/item/${id}` };
-    if (navigator.share) await navigator.share(data).catch(() => {});
-    else copyText(data.url, t('linkCopied'));
-  };
+  $('[data-share]', root).onclick = () =>
+    shareSheet({
+      title: item.title,
+      text: [`${item.title}, ${priceText(item)}`, cityName(item.city)].filter(Boolean).join(' · '),
+      url: `${location.origin}/item/${id}`,
+    });
 
   const waLink = (phone) =>
     `https://wa.me/${phone}?text=${encodeURIComponent(`${t('waText')}: «${item.title}»\n${location.origin}/item/${id}`)}`;

@@ -827,3 +827,10 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 }
 .auth-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .auth-legal a:hover { color: var(--accent-ink); }
+
+/* ---------- «Поделиться» ---------- */
+.share-list { display: flex; flex-direction: column; gap: 8px; }
+.share-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); color: var(--text); font-weight: 600; text-align: left; transition: background-color .15s var(--ease); }
+.share-row:hover { background: var(--surface); }
+.share-row .i { width: 20px; height: 20px; color: var(--muted); }
+.share-url { margin-top: 12px; overflow-wrap: anywhere; }

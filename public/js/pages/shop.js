@@ -1,6 +1,7 @@
 // Страница магазина: кто он, где находится и все его объявления.
 import { api } from '../api.js';
 import { icon } from '../icons.js';
+import { shareSheet } from '../share.js';
 import { adsCount, reviewsCount, t } from '../i18n.js';
 import { $, cardHtml, cityName, copyText, emptyState, errorText, esc, phoneText, ratingText, shopBadge, shopLogo, sinceText, skeleton, stars, sheet, verifiedBadge } from '../ui.js';
 
@@ -28,7 +29,11 @@ export function shopCard(shop, seller, ads, { reviewsAt = '', actions = '' } = {
 }
 
 export default async function shopPage({ root, params, alive, back }) {
-  const id = Number(params[0]);
+  // в ссылке — короткое имя магазина (/store/имя) или номер из старых ссылок (/shop/12)
+  let key = params[0];
+  try {
+    key = decodeURIComponent(key);
+  } catch {}
   root.innerHTML = `
     <div class="page-head wide"><button class="icon-btn" data-back aria-label="${esc(t('back'))}">${icon('back')}</button><h1>${esc(t('shop'))}</h1></div>
     <div class="shop-page"><div class="grid">${skeleton(4)}</div></div>`;
@@ -37,7 +42,7 @@ export default async function shopPage({ root, params, alive, back }) {
 
   let data;
   try {
-    data = await api(`/shops/${id}`);
+    data = await api(`/shops/${encodeURIComponent(key)}`);
   } catch (e) {
     if (!alive()) return;
     box.innerHTML = emptyState(
@@ -49,6 +54,9 @@ export default async function shopPage({ root, params, alive, back }) {
   }
   if (!alive()) return;
   const { shop, seller, items } = data;
+  const id = shop.id;
+  const canonical = `/store/${encodeURIComponent(shop.slug)}`;
+  if (location.pathname !== canonical) history.replaceState(history.state, '', canonical);
   const actions = `
       <div class="shop-actions">
         ${shop.mine ? `<a class="btn" href="/shop">${icon('edit')}${esc(t('edit'))}</a>` : `<button type="button" class="btn" data-call>${icon('phone')}${esc(t('shopPhoneShow'))}</button>`}
@@ -60,11 +68,12 @@ export default async function shopPage({ root, params, alive, back }) {
     ${shopCard(shop, seller, items.length, { reviewsAt, actions })}
     ${items.length ? `<div class="grid">${items.map(cardHtml).join('')}</div>` : `<p class="muted">${esc(t('shopEmpty'))}</p>`}`;
 
-  $('[data-share]', box).onclick = async () => {
-    const link = { title: shop.name, url: `${location.origin}/shop/${id}` };
-    if (navigator.share) await navigator.share(link).catch(() => {});
-    else copyText(link.url, t('linkCopied'));
-  };
+  $('[data-share]', box).onclick = () =>
+    shareSheet({
+      title: shop.name,
+      text: [shop.name, cityName(shop.city)].filter(Boolean).join(' · '),
+      url: `${location.origin}${canonical}`,
+    });
 
   $('[data-call]', box)?.addEventListener('click', async () => {
     const s = sheet('<p class="muted">…</p>', { title: shop.name });
