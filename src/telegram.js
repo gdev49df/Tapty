@@ -23,6 +23,12 @@ async function sendCard(env, chat, caption, origin) {
 }
 
 const plus = (n) => (n ? `+${n}` : '0');
+// Telegram не умеет таблицы, поэтому рисуем их моноширинным блоком: первый столбец влево, цифры вправо.
+const table = (rows) => {
+  const width = rows[0].map((_, i) => Math.max(...rows.map((r) => [...r[i]].length)));
+  const line = (r) => r.map((c, i) => (i ? c.padStart(width[i]) : c.padEnd(width[i]))).join('  ');
+  return `<pre>${rows.map(line).join('\n')}</pre>`;
+};
 const num = (n) => Number(n || 0).toLocaleString('ru-RU').replace(/\s/g, '\u00A0');
 const astana = () =>
   new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Almaty', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date());
@@ -40,11 +46,13 @@ export async function statusText(env) {
     '',
     `<b>Сайт:</b> ${state}`,
     '',
-    '<b>Всего</b>',
-    `👥 Пользователей: <b>${num(totals.users)}</b>  <i>(сегодня ${plus(today.users)}, неделя ${plus(week.users)})</i>`,
-    `📦 Объявлений: <b>${num(totals.listings)}</b>  <i>(сегодня ${plus(today.listings)}, неделя ${plus(week.listings)})</i>`,
-    `🏪 Магазинов: <b>${num(totals.shops)}</b>  <i>(неделя ${plus(week.shops)})</i>`,
-    `💬 Сообщений: <b>${num(today.messages)}</b> сегодня, <b>${num(week.messages)}</b> за неделю`,
+    table([
+      ['', 'всего', 'сегодня', 'неделя'],
+      ['Пользователи', num(totals.users), plus(today.users), plus(week.users)],
+      ['Объявления', num(totals.listings), plus(today.listings), plus(week.listings)],
+      ['Магазины', num(totals.shops), plus(today.shops), plus(week.shops)],
+      ['Сообщения', '–', num(today.messages), num(week.messages)],
+    ]),
     '',
     `<b>Модерация</b>  ${todo ? '⚠️' : '✅'}`,
     `Ждёт модератора: <b>${waiting.queue}</b>`,

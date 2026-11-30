@@ -1790,8 +1790,8 @@ try {
     assert.match(sent[0].photo, /\/img\/bot-card\.png$/);
     assert.equal(sent[0].parse_mode, 'HTML');
     assert.match(sent[0].caption, /Сайт:<\/b> 🟢 работает/);
-    assert.match(sent[0].caption, /Пользователей: <b>\d+/);
-    assert.match(sent[0].caption, /Объявлений: <b>\d+/);
+    assert.match(sent[0].caption, /<pre>\s+всего\s+сегодня\s+неделя\nПользователи\s+\d+\s+\+?\d+\s+\+?\d+\n/);
+    assert.match(sent[0].caption, /\nОбъявления\s+\d+.*\nМагазины\s+\d+.*\nСообщения\s+–\s+\d+\s+\d+<\/pre>/);
     assert.match(sent[0].caption, /Ждёт модератора: <b>\d+/);
     await hook('что-то другое');
     assert.equal(sent.length, 1);
