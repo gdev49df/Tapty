@@ -1,0 +1,32 @@
+# Каждые 15 минут проверяет сайт и пишет в Telegram только если он не отвечает.
+# Нужны секреты репозитория TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID (те же, что у ежедневного отчёта).
+# GitHub может запускать расписание с задержкой в несколько минут, это нормально.
+name: Сайт доступен
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Проверить сайт
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          base=https://tapty.gdev.uk
+          bad=""
+          for path in / /api/config; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$base$path" || echo 000)
+            if [ "$code" != 200 ]; then bad="${bad}<code>${path}</code>  ${code}"$'\n'; fi
+          done
+          [ -z "$bad" ] && exit 0
+          if [ -n "$TOKEN" ] && [ -n "$CHAT" ]; then
+            curl -s -o /dev/null -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${CHAT}" \
+              --data-urlencode "parse_mode=HTML" \
+              --data-urlencode "text=🔴 <b>tapty. не отвечает</b>"$'\n\n'"${bad}"
+          fi
+          exit 1

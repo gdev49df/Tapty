@@ -16,7 +16,7 @@ import { assist } from './assistant.js';
 import { CITIES } from '../public/js/catalog.js';
 import { render, shell } from './pages.js';
 import * as seo from './seo.js';
-import { telegramHook } from './telegram.js';
+import { notify, telegramHook } from './telegram.js';
 
 let salt = null;
 async function ipHash(request, env) {
@@ -116,7 +116,11 @@ async function api(request, env, ctx, url) {
   if ((m = /^\/chats\/(\d{1,12})\/(photo|block|complaint|pin)$/.exec(path))) {
     const id = Number(m[1]);
     if (m[2] === 'photo' && method === 'POST') return chat.sendPhoto(request, env, id, who);
-    if (m[2] === 'complaint' && method === 'POST') return chat.complain(request, env, id, who);
+    if (m[2] === 'complaint' && method === 'POST') {
+      const res = await chat.complain(request, env, id, who);
+      ctx.waitUntil(notify(env, '🚩 <b>Жалоба в чате</b>', url.origin));
+      return res;
+    }
     if (m[2] === 'block' && (method === 'POST' || method === 'DELETE')) return chat.setBlock(env, id, method === 'POST', who);
     if (m[2] === 'pin' && (method === 'POST' || method === 'DELETE')) return chat.setPin(env, id, method === 'POST', who);
   }
@@ -143,12 +147,20 @@ async function api(request, env, ctx, url) {
     if (method === 'POST' && m[2] === '/review') return reviews.saveReview(request, env, { listing: id }, who);
     if (method === 'DELETE' && m[2] === '/review') return reviews.deleteReview(env, { listing: id }, who);
     if (method === 'POST' && m[2] === '/contact') return listings.getContact(env, id, who);
-    if (method === 'POST' && m[2] === '/report') return listings.reportListing(request, env, id, who);
+    if (method === 'POST' && m[2] === '/report') {
+      const res = await listings.reportListing(request, env, id, who);
+      ctx.waitUntil(notify(env, `🚩 <b>Жалоба на объявление</b> №${id}`, url.origin));
+      return res;
+    }
     if (method === 'POST' && m[2] === '/status') return listings.setStatus(request, env, id, who);
   }
   if (path === '/shop') {
     if (method === 'GET') return shops.getMyShop(env, who);
-    if (method === 'PUT') return shops.saveShop(request, env, who);
+    if (method === 'PUT') {
+      const res = await shops.saveShop(request, env, who);
+      if (res.status === 201) ctx.waitUntil(notify(env, '🏪 <b>Новый магазин</b> ждёт проверки', url.origin));
+      return res;
+    }
     if (method === 'DELETE') return shops.deleteShop(env, who);
   }
   if (method === 'GET' && (m = /^\/shops\/([^/]{1,100})$/.exec(path))) return shops.shopPage(env, decode(m[1]), who);

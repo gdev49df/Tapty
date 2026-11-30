@@ -406,7 +406,11 @@ try {
   const dismiss = (complaint) => admin(`complaints/${complaint}`, undefined, 'DELETE');
 
   await test('жалоба и модерация', async () => {
+    sent.length = 0;
     assert.equal((await call(`/api/listings/${id}/report`, { method: 'POST', body: { reason: 'fraud' } })).status, 200);
+    await new Promise((r) => setTimeout(r, 300));
+    assert.match(sent.at(-1)?.text ?? '', new RegExp(`Жалоба на объявление</b> №${id}`), 'владельцу пришло уведомление');
+    assert.equal(sent.at(-1).reply_markup.inline_keyboard[0][0].text, '🛠 Открыть админку');
     assert.equal((await call('/api/admin/queue', { headers: { 'x-admin-key': 'x' } })).status, 403);
     const [first] = await queued('listing');
     assert.deepEqual([first.id, first.reasons, first.level, first.hidden], [id, { fraud: 1 }, 'high', false]);
@@ -1787,12 +1791,25 @@ try {
     assert.equal(sent.length, 1);
     assert.equal(sent[0].chat_id, 4242);
     assert.match(sent[0].url, /^\/botbot-token\/sendPhoto$/);
-    assert.match(sent[0].photo, /\/img\/bot-card\.png$/);
+    assert.match(sent[0].photo, /^https:\/\/quickchart\.io\/chart\?/);
     assert.equal(sent[0].parse_mode, 'HTML');
+    assert.deepEqual(sent[0].reply_markup.inline_keyboard[0].map((b) => b.text), ['🛠 Админка', '🔄 Обновить']);
     assert.match(sent[0].caption, /Сайт:<\/b> 🟢 работает/);
-    assert.match(sent[0].caption, /<pre>\s+всего\s+сегодня\s+неделя\nПользователи\s+\d+\s+\+?\d+\s+\+?\d+\n/);
+    assert.match(sent[0].caption, /<pre>Раздел\s+всего\s+сег\.\s+нед\.\nПользователи\s+\d+\s+\+?\d+\s+\+?\d+\n/);
     assert.match(sent[0].caption, /\nОбъявления\s+\d+.*\nМагазины\s+\d+.*\nСообщения\s+–\s+\d+\s+\d+<\/pre>/);
-    assert.match(sent[0].caption, /Ждёт модератора: <b>\d+/);
+    assert.match(sent[0].caption, /<pre>Раздел\s+шт\.\nЖдёт модератора\s+\d+\n/);
+    // кнопка «Обновить»: чужому не отвечает, владельцу перерисовывает то же сообщение
+    const press = (chat) =>
+      call('/api/telegram', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 'hook-secret' }, body: { callback_query: { id: 'q1', data: 'status', message: { message_id: 9, chat: { id: chat } } } } });
+    sent.length = 0;
+    await press(777);
+    assert.equal(sent.length, 0);
+    await press(4242);
+    assert.deepEqual(sent.map((m) => m.url.split('/').pop()), ['editMessageMedia', 'answerCallbackQuery']);
+    assert.equal(sent[0].message_id, 9);
+    sent.length = 0;
+    await hook('/status');
+    assert.equal(sent.length, 1);
     await hook('что-то другое');
     assert.equal(sent.length, 1);
   });

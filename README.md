@@ -217,12 +217,13 @@ npm test
 
 Разработано gDev
 
-## Бот в Telegram (`/status`)
+## Бот в Telegram
 
-Владелец пишет боту `/status` и получает сводку: состояние сайта, пользователи, объявления, магазины, очередь модерации.
+`/status` присылает владельцу график за 7 дней (quickchart.io, в ссылке только числа; не вышло — фирменная шапка, затем просто текст), таблицы «Раздел / всего / сег. / нед.» и «Модерация», кнопки «Админка» и «Обновить» (перерисовывает сообщение на месте).
+Сам бот пишет владельцу сразу, когда приходит жалоба на объявление или в чате и когда создан новый магазин. Если сайт не отвечает, пишет проверка `.github/workflows/uptime.yml` (каждые 15 минут, только при сбое).
 
 Секреты воркера (Cloudflare → Settings → Variables and Secrets, тип Secret): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (чат владельца, чужим бот не отвечает), `TELEGRAM_WEBHOOK_SECRET` (любая длинная строка).
 Webhook регистрируется один раз, в браузере:
 `https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://tapty.gdev.uk/api/telegram&secret_token=<SECRET>`
 
-Те же `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID` нужны в GitHub Secrets для ежедневного отчёта.
+`TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID` нужны и в GitHub Secrets: для ежедневного отчёта и проверки доступности.
