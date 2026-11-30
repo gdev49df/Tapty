@@ -498,23 +498,17 @@ body[data-page='item'] #view { padding: 0 0 32px; }
 .rate label:has(input:focus-visible) { outline: 2px solid var(--accent-ink); border-radius: var(--r-s); }
 
 /* ---------- вход и регистрация ---------- */
-.narrow:has(.auth-window) {
-  background: var(--surface);
-  border-radius: var(--r-l);
-  padding: 32px 16px;
-  margin-top: 8px;
-}
+.narrow:has(.auth-window) > section:not(.account) { display: none; }
 .account.auth-window {
-  max-width: 400px;
-  margin: 0 auto;
+  max-width: 420px;
+  margin: 16px auto 0;
   padding: 28px 24px;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--r-l);
-  box-shadow: var(--shadow);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .08);
 }
 @media (max-width: 480px) {
-  .narrow:has(.auth-window) { padding: 20px 8px; }
   .account.auth-window { padding: 20px 16px; }
 }
 .auth { display: flex; flex-direction: column; gap: 16px; }
@@ -528,8 +522,11 @@ body[data-page='item'] #view { padding: 0 0 32px; }
 .auth-google { display: flex; flex-direction: column; gap: 16px; }
 .auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
 .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.g-btn { min-height: 40px; }
-.g-btn > div { width: 100% !important; }
+.g-btn { position: relative; display: grid; place-items: center; height: 48px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); transition: background-color .15s var(--ease), box-shadow .15s var(--ease); }
+.g-btn:hover { background: var(--surface); box-shadow: var(--shadow); }
+.g-btn:focus-within { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.g-face { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; pointer-events: none; }
+.g-real { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--r); opacity: .01; transform: scaleY(1.2); }
 .code-view h3 { font-size: 18px; font-weight: 600; }
 .backup-code { display: block; padding: 16px 8px; border: 1px dashed var(--accent); border-radius: var(--r); font-size: 19px; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; text-align: center; overflow-wrap: anywhere; user-select: all; }
 .account .menu { margin-top: 12px; }
