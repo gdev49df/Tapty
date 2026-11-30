@@ -33,7 +33,7 @@ export default function home({ root, alive, onLeave, restored, go }) {
     </div>
     <div class="chips picks" hidden></div>
     <form class="ask">
-      <a class="ask-head" href="/assistant"><img src="/img/logo.webp" alt="" width="48" height="48"><span><strong>${esc(t('aiTitle'))}</strong><small>${esc(t('aiTeaser'))}</small></span></a>
+      <a class="ask-head" href="/assistant"><img src="/img/calf.svg" alt="" width="48" height="48"><span><strong>${esc(t('aiTitle'))}</strong><small>${esc(t('aiTeaser'))}</small></span></a>
       <div class="ask-field">
         <input name="q" maxlength="200" autocomplete="off" enterkeyhint="search" placeholder="${esc(t('aiHome'))}" aria-label="${esc(t('aiInput'))}">
         <button class="ai-send" aria-label="${esc(t('aiFind'))}">${icon('send')}</button>

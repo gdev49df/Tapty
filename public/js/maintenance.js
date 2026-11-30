@@ -46,7 +46,7 @@ function paint() {
   }
   box.innerHTML = `
     <div class="down-body">
-      <img class="down-logo" src="/img/logo-big.webp" alt="" width="512" height="512">
+      <img class="down-logo" src="/img/calf.svg" alt="" width="512" height="512">
       <img class="down-word" src="/img/tapty.svg" alt="tapty." width="2674" height="900">
       <h1>${esc(t('downTitle'))}</h1>
       <p>${esc(works[lang()] || works.ru || t('downText'))}</p>

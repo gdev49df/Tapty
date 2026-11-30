@@ -33,7 +33,7 @@ export default function search({ root, query, alive, onLeave, go, restored }) {
   root.innerHTML = `
     <h1 class="sr-only">${esc(t('search'))}</h1>
     <div class="chips">
-      <a class="chip chip-ask" href="/assistant"><img src="/img/logo.webp" alt="" width="20" height="20">${esc(t('aiTitle'))}</a>
+      <a class="chip chip-ask" href="/assistant"><img src="/img/calf.svg" alt="" width="20" height="20">${esc(t('aiTitle'))}</a>
       ${chip('cat', catName(), filters.cat)}
       ${chip('sort', sorts.find((s) => s.value === filters.sort)?.label || t('sortNew'), filters.sort)}
     </div>
@@ -64,7 +64,7 @@ export default function search({ root, query, alive, onLeave, go, restored }) {
       empty: emptyState(
         t('emptySearch'),
         t('emptySearchHint'),
-        `<a class="btn ghost" href="/assistant${filters.q ? `?q=${encodeURIComponent(filters.q)}` : ''}"><img class="btn-mark" src="/img/logo.webp" alt="" width="24" height="24">${esc(t('aiTitle'))}</a>`
+        `<a class="btn ghost" href="/assistant${filters.q ? `?q=${encodeURIComponent(filters.q)}` : ''}"><img class="btn-mark" src="/img/calf.svg" alt="" width="24" height="24">${esc(t('aiTitle'))}</a>`
       ),
     });
   };

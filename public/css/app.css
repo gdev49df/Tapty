@@ -293,7 +293,7 @@ body[data-page='home'] #view, body[data-page='search'] #view { padding-top: 0; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 48px 20px; }
 .empty p { color: var(--muted); max-width: 36ch; }
 .empty .btn { margin-top: 12px; }
-.empty-mark { width: 88px; height: 88px; margin-bottom: 12px; background: url('/img/logo.webp') center / contain no-repeat; filter: grayscale(1) var(--inv) drop-shadow(0 6px 10px rgba(0, 0, 0, .18)); }
+.empty-mark { width: 88px; height: 88px; margin-bottom: 12px; background: url('/img/calf.svg') center / contain no-repeat; filter: grayscale(1) var(--inv) drop-shadow(0 6px 10px rgba(0, 0, 0, .18)); }
 
 /* ---------- кнопки и поля ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-radius: var(--r); background: var(--accent); color: var(--on-accent); font-weight: 600; text-align: center; line-height: 20px; transition: background-color .15s var(--ease), transform .1s var(--ease); }
@@ -872,6 +872,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   color-scheme: dark;
 }
 :root[data-theme='dark'] img[src$='tapty.svg'] { filter: invert(1); }
+:root[data-theme='dark'] img[src$='calf.svg'] { filter: invert(1); }
 :root[data-theme='dark'] .banner-purple { background: #262626; }
 :root[data-theme='dark'] .banner-dark { background: #1a1a1a; box-shadow: inset 0 0 0 1px var(--line); }
 :root[data-theme='dark'] .banner-green { background: #3a3a3a; }
