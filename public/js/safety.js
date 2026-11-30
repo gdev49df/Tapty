@@ -50,6 +50,14 @@ const MONEY = [
   at('алдын\\s+ала\\s+(?:төле|ақы|ақша|аудар)|ақша(?:ны)?\\s+(?:жібер|аудар)|картаға\\s+(?:аудар|сал|жібер)'),
 ];
 
+// Зовут продолжить вне сайта: в WhatsApp, Telegram и другие мессенджеры.
+const APP = '(?:ватсап|вотсап|вацап|ватцап|уатсап|whats\\s?app|телег|telegram|вайбер|viber|тг)\\p{L}*';
+const AWAY = [
+  at(`(?:в|на|через)\\s+${APP}`),
+  at(`${APP}\\s*[:\\-]?\\s*\\+?\\d`),
+  at('(?:ватсап|вотсап|вацап|whatsapp|телеграм|telegram)(?:қа|ке|ға|ге)\\p{L}*\\s+(?:жаз|жаз[ыі]ң|өт|шық)'),
+];
+
 export function risks(text) {
   const value = String(text || '');
   const asked = value.replace(DENIED, ' ');
@@ -58,6 +66,7 @@ export function risks(text) {
     hasCard(value) && 'card',
     MONEY.some((re) => re.test(asked)) && 'money',
     badLink(value) && 'link',
+    AWAY.some((re) => re.test(value)) && 'away',
   ].filter(Boolean);
 }
 
@@ -69,7 +78,7 @@ export function warnings(messages) {
     for (const kind of risks(m.text)) last.set(kind, m.id);
   }
   const byMessage = new Map();
-  for (const kind of ['code', 'card', 'money', 'link']) {
+  for (const kind of ['code', 'card', 'money', 'link', 'away']) {
     if (!last.has(kind)) continue;
     const id = last.get(kind);
     byMessage.set(id, [...(byMessage.get(id) || []), kind]);
