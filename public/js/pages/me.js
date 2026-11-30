@@ -3,6 +3,7 @@ import { authForm, codeSheet, deleteSheet, passwordSheet } from '../auth.js';
 import { askDeleteListing } from '../dialogs.js';
 import { icon } from '../icons.js';
 import { lang, t } from '../i18n.js';
+import { setTheme, themeMode } from '../theme.js';
 import { store } from '../store.js';
 import { $, $$, cityName, cityOptions, dateText, errorText, esc, hiddenWhy, initial, pick, priceText, sheet, toast } from '../ui.js';
 
@@ -148,6 +149,7 @@ export default async function me({ root, alive, rerender }) {
     menu.innerHTML =
       row('city', 'pin', t('city'), city ? cityName(city) : t('allKz')) +
       row('lang', 'globe', t('language'), lang() === 'kk' ? 'Қазақша' : 'Русский') +
+      row('theme', 'moon', t('theme'), t({ auto: 'themeAuto', light: 'themeLight', dark: 'themeDark' }[themeMode()])) +
       (standalone ? '' : row('install', 'download', t('install'))) +
       [
         ['rules', 'rules'],
@@ -170,6 +172,10 @@ export default async function me({ root, alive, rerender }) {
       if (name === 'lang') {
         const value = await pick(t('language'), [{ value: 'ru', label: 'Русский' }, { value: 'kk', label: 'Қазақша' }], lang());
         if (value) (store.set('lang', value), rerender());
+      }
+      if (name === 'theme') {
+        const value = await pick(t('theme'), [{ value: 'auto', label: t('themeAuto') }, { value: 'light', label: t('themeLight') }, { value: 'dark', label: t('themeDark') }], themeMode());
+        if (value) (setTheme(value), drawMenu());
       }
       if (name === 'install') install();
     };

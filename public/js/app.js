@@ -26,6 +26,7 @@ import myShop from './pages/myshop.js';
 import { footer } from './footer.js';
 import { promo } from './promo.js';
 import { maintenance } from './maintenance.js';
+import { watchTheme } from './theme.js';
 import admin from './pages/admin.js';
 
 // Если сайт всё же открылся по http, переходим на защищённый адрес.
@@ -204,5 +205,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
 
 render();
 maintenance.start();
+watchTheme();
 refreshUnread();
 syncFavorites();

@@ -17,10 +17,10 @@ body[data-page='admin'] #toast { bottom: calc(var(--safe-b) + 24px); }
 .adm-nav::-webkit-scrollbar { display: none; }
 .adm-nav button { display: flex; align-items: center; gap: 8px; flex: none; min-height: 40px; padding: 0 12px; border-radius: var(--r-s); background: var(--surface); font-weight: 500; white-space: nowrap; }
 .adm-nav .i { color: var(--muted); }
-.adm-nav button[data-current] { background: var(--accent); color: #fff; }
-.adm-nav button[data-current] .i { color: #fff; }
-.adm-nav b { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; line-height: 1; }
-.adm-nav button[data-current] b { background: #fff; color: var(--accent-ink); }
+.adm-nav button[data-current] { background: var(--accent); color: var(--on-accent); }
+.adm-nav button[data-current] .i { color: var(--on-accent); }
+.adm-nav b { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 1; }
+.adm-nav button[data-current] b { background: var(--on-accent); color: var(--accent-ink); }
 
 .adm-main { min-width: 0; padding: 0 16px calc(var(--safe-b) + 96px); }
 .adm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 12px; }
