@@ -735,8 +735,8 @@ body[data-page='item'] #footer { padding-bottom: calc(104px + var(--safe-b)); }
 .foot-credit { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 
 /* ---------- шторка и уведомление ---------- */
-.sheet-wrap { position: fixed; z-index: 40; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .4); animation: fade .18s var(--ease); }
-.sheet { display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: 88dvh; background: var(--bg); border-radius: 20px 20px 0 0; animation: rise .24s var(--ease); }
+.sheet-wrap { position: fixed; z-index: 40; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: fade .18s var(--ease); }
+.sheet { display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: 88dvh; background: var(--bg); border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -8px 40px rgba(0, 0, 0, .28); border-radius: 20px 20px 0 0; animation: rise .24s var(--ease); }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 4px 20px; }
 .sheet-head h2 { overflow-wrap: anywhere; }
 .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 12px 20px calc(20px + var(--safe-b)); }
@@ -833,7 +833,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   .foot { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
   .foot-about { grid-column: auto; }
   .sheet-wrap { align-items: center; padding: 20px; }
-  .sheet { border-radius: 20px; }
+  .sheet { border-radius: 20px; border-bottom: 1px solid var(--line); box-shadow: 0 24px 64px rgba(0, 0, 0, .45); }
   #toast, body[data-page='item'] #toast { bottom: 32px; }
 }
 
@@ -876,13 +876,13 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 
 /* ---------- тёмная тема: тот же чёрно-белый стиль наоборот ---------- */
 :root[data-theme='dark'] {
-  --bg: #000000;
-  --surface: #151515;
-  --surface-2: #232323;
-  --line: rgba(255, 255, 255, .14);
+  --bg: #17171b;
+  --surface: #222228;
+  --surface-2: #2e2e36;
+  --line: rgba(255, 255, 255, .16);
   --text: #f5f5f5;
-  --text-2: #cfcfcf;
-  --muted: #8f8f8f;
+  --text-2: #d4d4da;
+  --muted: #a0a0ab;
   --accent: #9474fc;
   --accent-press: #a78bfd;
   --accent-ink: #b8a2ff;
@@ -909,3 +909,5 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 
 @media (min-width: 700px) { #view > .cats { grid-auto-flow: row; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; } #view > .cats .cat { padding-right: 8px; white-space: normal; font-size: 12px; line-height: 1.2; } }
 @media (min-width: 700px) { #view > .cats { gap: 8px; padding-block: 16px 12px; } }
+
+:root[data-theme='dark'] .sheet { background: #26262d; border-color: rgba(255, 255, 255, .24); --surface: #31313a; --surface-2: #3c3c47; }

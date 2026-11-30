@@ -9,14 +9,14 @@ import { $, $$, closeSheet, emptyState, esc, feed, sheet } from '../ui.js';
 // Лента сохраняется, чтобы после просмотра товара вернуться на то же место.
 let cache = null;
 
-// Семь категорий на виду, остальные открываются плиткой «Другое».
-const MAIN = ['clothes', 'electronics', 'transport', 'realty', 'kids', 'home_garden', 'jobs'];
+// Четыре категории на виду, остальные открываются плиткой «Другое».
+const MAIN = ['clothes', 'electronics', 'transport', 'realty'];
 const art = (id) => `<span>${icon('cat_' + id)}</span>`;
 
 const tile = (c, selected) =>
   `<button class="cat" data-cat="${c.id}" aria-pressed="${c.id === selected}">${art(c.id)}${esc(label(c))}</button>`;
 
-export default function home({ root, alive, onLeave, restored, go }) {
+export default function home({ root, alive, onLeave, restored }) {
   const city = store.get('city', '');
   const cat = cache?.cat ?? '';
   if (!restored || !cache || cache.city !== city) cache = { city, cat, state: { items: [], next: 0 } };
@@ -38,14 +38,7 @@ export default function home({ root, alive, onLeave, restored, go }) {
     <div class="chips picks" hidden></div>
     <section class="seen" hidden></section>
     <div class="feed-head"><h1></h1><span></span></div>
-    <div class="feed"></div>
-    <form class="ask">
-      <a class="ask-head" href="/assistant"><img src="/img/logo.webp" alt="" width="48" height="48"><span><strong>${esc(t('aiTitle'))}</strong><small>${esc(t('aiTeaser'))}</small></span></a>
-      <div class="ask-field">
-        <input name="q" maxlength="200" autocomplete="off" enterkeyhint="search" placeholder="${esc(t('aiHome'))}" aria-label="${esc(t('aiInput'))}">
-        <button class="ai-send" aria-label="${esc(t('aiFind'))}">${icon('send')}</button>
-      </div>
-    </form>`;
+    <div class="feed"></div>`;
 
   // баннеры и подборки задаёт модератор в админке; пока их нет, места под них нет
   config()
@@ -109,13 +102,6 @@ export default function home({ root, alive, onLeave, restored, go }) {
   // при выбранной категории недавние только мешали бы
   const recent = $('.seen', root);
   seenStrip(recent, () => alive() && !cache.cat);
-
-  // просьбу можно написать прямо на главной: чат откроется уже с ответом
-  $('.ask', root).onsubmit = (e) => {
-    e.preventDefault();
-    const text = e.target.elements.q.value.trim();
-    go(text ? `/assistant?q=${encodeURIComponent(text)}` : '/assistant');
-  };
 
   const cats = $('.cats', root);
   // Повторное нажатие на выбранную категорию снимает фильтр.
