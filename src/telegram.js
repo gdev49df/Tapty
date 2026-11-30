@@ -18,7 +18,7 @@ const send = (env, chat, text) => api(env, 'sendMessage', { chat_id: chat, text,
 
 // Сводка с картинкой-шапкой; если Telegram не смог взять картинку, шлём тот же текст без неё.
 async function sendCard(env, chat, caption, origin) {
-  const r = await api(env, 'sendPhoto', { chat_id: chat, photo: `${origin}/img/bot-status.png`, caption });
+  const r = await api(env, 'sendPhoto', { chat_id: chat, photo: `${origin}/img/bot-card.png`, caption });
   if (!r?.ok) await send(env, chat, caption);
 }
 

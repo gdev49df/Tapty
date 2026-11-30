@@ -1787,7 +1787,7 @@ try {
     assert.equal(sent.length, 1);
     assert.equal(sent[0].chat_id, 4242);
     assert.match(sent[0].url, /^\/botbot-token\/sendPhoto$/);
-    assert.match(sent[0].photo, /\/img\/bot-status\.png$/);
+    assert.match(sent[0].photo, /\/img\/bot-card\.png$/);
     assert.equal(sent[0].parse_mode, 'HTML');
     assert.match(sent[0].caption, /Сайт:<\/b> 🟢 работает/);
     assert.match(sent[0].caption, /Пользователей: <b>\d+/);

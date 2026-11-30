@@ -37,7 +37,7 @@ jobs:
           # с картинкой-шапкой; не вышло — тот же текст без неё
           curl -sf -o /dev/null -X POST "https://api.telegram.org/bot${TOKEN}/sendPhoto" \
             --data-urlencode "chat_id=${CHAT}" \
-            --data-urlencode "photo=${base}/img/bot-status.png" \
+            --data-urlencode "photo=${base}/img/bot-card.png" \
             --data-urlencode "parse_mode=HTML" \
             --data-urlencode "caption=${caption}" ||
           curl -s -o /dev/null -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
