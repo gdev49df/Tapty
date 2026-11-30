@@ -216,3 +216,13 @@ npm test
 `npm test` входа не требует, вместо нейросети там заглушка.
 
 Разработано gDev
+
+## Бот в Telegram (`/status`)
+
+Владелец пишет боту `/status` и получает сводку: состояние сайта, пользователи, объявления, магазины, очередь модерации.
+
+Секреты воркера (Cloudflare → Settings → Variables and Secrets, тип Secret): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (чат владельца, чужим бот не отвечает), `TELEGRAM_WEBHOOK_SECRET` (любая длинная строка).
+Webhook регистрируется один раз, в браузере:
+`https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://tapty.gdev.uk/api/telegram&secret_token=<SECRET>`
+
+Те же `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID` нужны в GitHub Secrets для ежедневного отчёта.

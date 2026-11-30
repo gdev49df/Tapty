@@ -1,6 +1,7 @@
 // Проверка API на локальном воркере и временной базе: npm test
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -40,10 +41,28 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const state = mkdtempSync(join(tmpdir(), 'tapty-'));
 const wrangler = process.env.WRANGLER || 'npx wrangler';
 
+// Вместо настоящего Telegram: запоминает, что бот пытался отправить.
+const sent = [];
+const fakeTelegram = createServer((req, res) => {
+  let body = '';
+  req.on('data', (d) => (body += d));
+  req.on('end', () => {
+    sent.push({ url: req.url, ...JSON.parse(body) });
+    res.end('{"ok":true}');
+  });
+}).listen(8798, '127.0.0.1');
+
 let server;
 async function start(vars = {}) {
   // Проверки входа через Google нужен клиент на каждом перезапуске воркера (его в суите несколько).
-  vars = { GOOGLE_CLIENT_ID: 'test-client-id', ...vars };
+  vars = {
+    GOOGLE_CLIENT_ID: 'test-client-id',
+    TELEGRAM_BOT_TOKEN: 'bot-token',
+    TELEGRAM_CHAT_ID: '4242',
+    TELEGRAM_WEBHOOK_SECRET: 'hook-secret',
+    TELEGRAM_API: 'http://127.0.0.1:8798',
+    ...vars,
+  };
   const args = ['dev', ...localConfigs(), '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', state];
   for (const [k, v] of Object.entries(vars)) args.push('--var', `${k}:${v}`);
   const [cmd, ...pre] = wrangler.split(' ');
@@ -1756,6 +1775,24 @@ try {
     }
   });
 
+  await test('бот в Telegram: /status только владельцу', async () => {
+    const hook = (text, { chat = 4242, secret = 'hook-secret' } = {}) =>
+      call('/api/telegram', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': secret }, body: { message: { chat: { id: chat }, text } } });
+    sent.length = 0;
+    assert.equal((await hook('/status', { secret: 'wrong' })).status, 404);
+    assert.equal((await call('/api/telegram', { method: 'POST', body: {} })).status, 404);
+    assert.equal((await hook('/status', { chat: 777 })).status, 200);
+    assert.equal(sent.length, 0, 'чужому чату бот не отвечает');
+    assert.equal((await hook('/status@tapty_bot')).status, 200);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].chat_id, 4242);
+    assert.match(sent[0].url, /^\/botbot-token\/sendMessage$/);
+    assert.match(sent[0].text, /Сайт: работает\nПользователей: \d+ .*\nОбъявлений: \d+ /);
+    assert.match(sent[0].text, /Ждёт модератора: \d+/);
+    await hook('что-то другое');
+    assert.equal(sent.length, 1);
+  });
+
   await test('общий предел запросов с одного адреса', async () => {
     const send = () => call('/api/config', { headers: { 'cf-connecting-ip': '192.0.2.40' } });
     const statuses = [];
@@ -1807,5 +1844,6 @@ try {
   console.log(`\nвсе проверки пройдены: ${passed}`);
 } finally {
   await stop();
+  fakeTelegram.close();
   rmSync(state, { recursive: true, force: true });
 }

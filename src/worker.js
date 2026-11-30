@@ -16,6 +16,7 @@ import { assist } from './assistant.js';
 import { CITIES } from '../public/js/catalog.js';
 import { render, shell } from './pages.js';
 import * as seo from './seo.js';
+import { telegramHook } from './telegram.js';
 
 let salt = null;
 async function ipHash(request, env) {
@@ -59,6 +60,8 @@ async function api(request, env, ctx, url) {
   let m;
 
   if (method === 'GET' && path === '/config') return publicConfig(env);
+  // Запросы от бота владельца в Telegram: работают и во время технических работ.
+  if (method === 'POST' && path === '/telegram') return telegramHook(request, env);
   // Во время технических работ отвечают только настройки и админка.
   if (!path.startsWith('/admin/') && isDown(await siteSettings(env))) fail(503, 'maintenance');
   await liftSometimes(env);
