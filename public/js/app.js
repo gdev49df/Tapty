@@ -116,7 +116,7 @@ async function render({ restored = false } = {}) {
   document.body.dataset.page = isItem ? 'item' : page === chatPage || page === assistant ? 'chat' : page === admin ? 'admin' : path === '/' ? 'home' : path === '/search' || page === catPage || page === cityPage ? 'search' : '';
   chrome(tab);
   // В переписке полоса выдавила бы поле ввода за экран.
-  promo.update(page !== chatPage && page !== assistant && page !== admin);
+  promo.update(false); // полоса про соцсети отключена
   // В форме, профиле и модерации подвал только мешает.
   footer.update(![post, me, myShop, chats, chatPage, assistant, admin].includes(page));
   maintenance.update(page !== admin);

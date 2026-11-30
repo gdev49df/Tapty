@@ -27,6 +27,10 @@ export default function home({ root, alive, onLeave, restored, go }) {
 
   root.innerHTML = `
     <section class="banners" hidden></section>
+    <section class="hero" ${cat ? 'hidden' : ''}>
+      <div><h1>${esc(t('heroTitle'))}</h1><p>${esc(t('heroText'))}</p></div>
+      <a class="btn hero-cta" href="/new">${icon('plus')}${esc(t('postAd'))}</a>
+    </section>
     <div class="cats" role="group" aria-label="${esc(t('category'))}">
       ${main.map((c) => tile(c, cat)).join('')}
       <button class="cat" data-more aria-haspopup="dialog" aria-current="${hidden(cat)}">${art('other')}${esc(label(CATEGORIES.find((c) => c.id === 'other')))}</button>
@@ -96,13 +100,7 @@ export default function home({ root, alive, onLeave, restored, go }) {
       {
         state,
         alive: () => alive() && cache.state === state,
-        empty:
-          emptyState(t('emptyFeed'), t('emptyFeedHint'), `<a class="btn" href="/new">${esc(t('postAd'))}</a>`) +
-          (current
-            ? ''
-            : `<section class="how"><h2>${esc(t('howTitle'))}</h2><ol>${[1, 2, 3]
-                .map((n) => `<li><b>${n}</b><span><strong>${esc(t('how' + n))}</strong>${esc(t('how' + n + 'd'))}</span></li>`)
-                .join('')}</ol></section>`),
+        empty: emptyState(t('emptyFeed'), t('emptyFeedHint'), `<a class="btn" href="/new">${esc(t('postAd'))}</a>`),
       }
     );
   };
@@ -126,6 +124,7 @@ export default function home({ root, alive, onLeave, restored, go }) {
     cache = { city, cat: value, state: { items: [], next: 0 } };
     $$('[data-cat]', cats).forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === value));
     $('[data-more]', cats).setAttribute('aria-current', hidden(value));
+    $('.hero', root).hidden = Boolean(value);
     recent.hidden = Boolean(value) || !recent.childElementCount;
     start();
   };
