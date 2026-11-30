@@ -293,7 +293,16 @@ body[data-page='home'] #view, body[data-page='search'] #view { padding-top: 0; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 48px 20px; }
 .empty p { color: var(--muted); max-width: 36ch; }
 .empty .btn { margin-top: 12px; }
-.empty-mark { width: 88px; height: 88px; margin-bottom: 12px; background: url('/img/logo.webp') center / contain no-repeat; filter: grayscale(1) var(--inv) drop-shadow(0 6px 10px rgba(0, 0, 0, .18)); }
+.how { margin: 8px 0 24px; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); }
+.how h2 { font-size: 16px; margin-bottom: 12px; }
+.how ol { list-style: none; display: grid; gap: 12px; }
+@media (min-width: 700px) { .how ol { grid-template-columns: repeat(3, 1fr); } }
+.how li { display: flex; gap: 12px; align-items: flex-start; }
+.how b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 14px; }
+.how li span { display: grid; gap: 2px; color: var(--muted); font-size: 14px; }
+.how strong { color: var(--text); font-size: 15px; }
+.empty-mark { width: 72px; height: 72px; margin-bottom: 8px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); display: grid; place-items: center; }
+.empty-mark svg { width: 32px; height: 32px; }
 
 /* ---------- кнопки и поля ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-radius: var(--r); background: var(--accent); color: var(--on-accent); font-weight: 600; text-align: center; line-height: 20px; transition: background-color .15s var(--ease), transform .1s var(--ease); }

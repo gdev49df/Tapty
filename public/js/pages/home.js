@@ -82,7 +82,7 @@ export default function home({ root, alive, onLeave, restored, go }) {
     const { cat: current, state } = entry;
     const title = () => {
       $('.feed-head h1', root).textContent = label(CATEGORIES.find((c) => c.id === current)) || t('allAds');
-      $('.feed-head span', root).textContent = entry.total ?? '';
+      $('.feed-head span', root).textContent = entry.total || '';
     };
     title();
     stop = feed(
@@ -96,7 +96,13 @@ export default function home({ root, alive, onLeave, restored, go }) {
       {
         state,
         alive: () => alive() && cache.state === state,
-        empty: emptyState(t('emptyFeed'), t('emptyFeedHint'), `<a class="btn" href="/new">${esc(t('postAd'))}</a>`),
+        empty:
+          emptyState(t('emptyFeed'), t('emptyFeedHint'), `<a class="btn" href="/new">${esc(t('postAd'))}</a>`) +
+          (current
+            ? ''
+            : `<section class="how"><h2>${esc(t('howTitle'))}</h2><ol>${[1, 2, 3]
+                .map((n) => `<li><b>${n}</b><span><strong>${esc(t('how' + n))}</strong>${esc(t('how' + n + 'd'))}</span></li>`)
+                .join('')}</ol></section>`),
       }
     );
   };
