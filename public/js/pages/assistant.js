@@ -69,7 +69,7 @@ function words(m) {
   return [lines.join('\n'), ai === false ? t('aiBasic') : ''];
 }
 
-const face = '<img class="ai-ava" src="/img/calf.svg" alt="" width="32" height="32">';
+const face = '<img class="ai-ava" src="/img/logo.webp" alt="" width="32" height="32">';
 const mineHtml = (text) => `<div class="msg mine"><p>${esc(text)}</p></div>`;
 const botHtml = ([text, note]) => `<div class="ai-row">${face}<div class="msg"><p>${esc(text)}</p>${note ? `<small>${esc(note)}</small>` : ''}</div></div>`;
 
@@ -99,14 +99,14 @@ export default function assistant({ root, query, alive, back, restored, onLeave 
       <div class="chat-top">
         <div class="ai-head">
           <button class="icon-btn" data-back aria-label="${esc(t('back'))}">${icon('back')}</button>
-          <img src="/img/calf.svg" alt="" width="40" height="40">
+          <img src="/img/logo.webp" alt="" width="40" height="40">
           <div><h1>${esc(t('aiTitle'))}</h1><p data-status></p></div>
           <button class="ai-new" data-again aria-label="${esc(t('aiAgain'))}" title="${esc(t('aiAgain'))}">${icon('refresh')}<span>${esc(t('aiAgainShort'))}</span></button>
         </div>
       </div>
       <div class="messages" role="log" aria-live="polite">
         <div class="ai-welcome">
-          <img src="/img/calf.svg" alt="" width="112" height="112">
+          <img src="/img/logo-big.webp" alt="" width="112" height="112">
           <h2>${esc(t('aiWelcome'))}</h2>
           <p>${esc(t('aiHello'))}</p>
           <div class="ai-ideas">${IDEAS.map(
