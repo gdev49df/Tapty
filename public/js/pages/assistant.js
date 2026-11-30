@@ -11,7 +11,7 @@ const fill = (key, n) => t(key).replace('{n}', n);
 // Столько объявлений приходит самое большее.
 const MOST = 24;
 // Готовые просьбы на пустом экране: картинка категории и текст.
-const IDEAS = [['gadgets', 'aiTry1'], ['home_garden', 'aiTry2'], ['kids', 'aiTry3'], ['transport', 'aiTry4']];
+const IDEAS = [['electronics', 'aiTry1'], ['home_garden', 'aiTry2'], ['kids', 'aiTry3'], ['transport', 'aiTry4']];
 // Приветствие и благодарность не требуют ни поиска, ни нейросети.
 const SMALL_TALK = [
   ['aiHi', /^(?:привет(?:ик)?|здравствуй(?:те)?|добрый (?:день|вечер)|доброе утро|салам|салем|сәлем(?:етсіз бе)?|hi|hello)[\s!.,)]*$/i],
@@ -110,7 +110,7 @@ export default function assistant({ root, query, alive, back, restored, onLeave 
           <h2>${esc(t('aiWelcome'))}</h2>
           <p>${esc(t('aiHello'))}</p>
           <div class="ai-ideas">${IDEAS.map(
-            ([art, key]) => `<button type="button" data-try><img src="/img/cat/${art}.webp" alt="" width="48" height="48"><span>${esc(t(key))}</span></button>`
+            ([cat, key]) => `<button type="button" data-try>${icon('cat_' + cat)}<span>${esc(t(key))}</span></button>`
           ).join('')}</div>
         </div>
         <div class="ai-talk"></div>

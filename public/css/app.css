@@ -42,7 +42,7 @@ button:disabled { opacity: .55; cursor: default; }
 a { color: inherit; text-decoration: none; touch-action: manipulation; }
 img { display: block; max-width: 100%; }
 /* картинки категорий и логотип пока в серых тонах, пока не заменены чёрно-белыми */
-img[src*='/img/cat/'], img[src*='/img/logo'] { filter: grayscale(1); }
+img[src*='/img/logo'] { filter: grayscale(1); }
 ul, ol { list-style: none; }
 h1 { font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -.025em; }
 h2 { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; }
@@ -137,10 +137,9 @@ body[data-page='home'] #view, body[data-page='search'] #view { padding-top: 0; }
 /* ---------- категории ---------- */
 .cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 12px 8px; padding-block: 16px; }
 .cat { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; font-size: 11px; line-height: 1.35; font-weight: 500; text-align: center; overflow-wrap: break-word; hyphens: auto; }
-/* радиус тот же, что у самих картинок плиток */
-.cat span { display: grid; place-items: center; width: 100%; max-width: 132px; aspect-ratio: 1; overflow: hidden; background: #f1f1f2; border-radius: 32%; transition: box-shadow .15s var(--ease); }
-.cat img { width: 100%; height: 100%; transition: transform .2s var(--ease); }
-.cat .cat-icon { width: 56%; height: 56%; }
+/* плитка категории: значок на сером */
+.cat span { display: grid; place-items: center; width: 100%; max-width: 132px; aspect-ratio: 1; overflow: hidden; background: var(--surface); border-radius: var(--r-l); color: var(--text); transition: box-shadow .15s var(--ease); }
+.cat .i { width: 38%; height: 38%; stroke-width: 1.4; }
 .sheet-body > .cats { padding-block: 4px; }
 .cat[aria-pressed='true'] span, .cat[aria-current='true'] span { box-shadow: 0 0 0 2px var(--accent); }
 .cat[aria-pressed='true'], .cat[aria-current='true'] { color: var(--accent-ink); }
@@ -241,13 +240,13 @@ body[data-page='home'] #view, body[data-page='search'] #view { padding-top: 0; }
 .ai-welcome > p { max-width: 36ch; color: var(--text-2); }
 .ai-ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 480px; margin-top: 16px; }
 .ai-ideas button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 64px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-l); text-align: left; font-weight: 500; font-size: 13px; line-height: 18px; transition: border-color .15s var(--ease), background-color .15s var(--ease); }
-.ai-ideas button:hover { border-color: var(--accent); background: #f7f3fe; }
-.ai-ideas img { width: 48px; height: 48px; flex: none; border-radius: 32%; background: #f1f1f2; }
+.ai-ideas button:hover { border-color: var(--accent); background: var(--surface); }
+.ai-ideas .i { width: 44px; height: 44px; flex: none; padding: 11px; border-radius: var(--r); background: var(--surface); }
 .ai-ideas span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 359px) {
   .ai-welcome > img { width: 80px; height: 80px; }
   .ai-ideas button { flex-direction: column; justify-content: center; gap: 4px; text-align: center; }
-  .ai-ideas img { width: 40px; height: 40px; }
+  .ai-ideas .i { width: 40px; height: 40px; padding: 10px; }
 }
 .ai-talk { display: flex; flex-direction: column; gap: 16px; }
 .ai-talk:empty { display: none; }
@@ -791,7 +790,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   .ai-head { padding-top: 0; }
   .ai-ideas { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 100%; }
   .ai-ideas button { flex-direction: column; justify-content: center; padding: 12px 8px; text-align: center; }
-  .ai-ideas img { width: 64px; height: 64px; }
+  .ai-ideas .i { width: 56px; height: 56px; padding: 15px; }
   .ai-bar { padding-bottom: 16px; }
   .ai-quick { margin: 0; padding-inline: 0; }
   .ask { grid-template-columns: auto minmax(0, 520px); justify-content: space-between; align-items: center; gap: 24px; padding: 16px 16px 16px 20px; }
