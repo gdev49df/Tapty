@@ -7,12 +7,20 @@ import { counts, stats } from './panel.js';
 import { json, safeEqual } from './util.js';
 
 // TELEGRAM_API нужен только тестам: они подставляют свой адрес вместо настоящего Telegram.
-const send = (env, chat, text) =>
-  fetch(`${env.TELEGRAM_API || 'https://api.telegram.org'}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+const api = (env, method, body) =>
+  fetch(`${env.TELEGRAM_API || 'https://api.telegram.org'}/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-  }).catch(() => {}); // не дошло до Telegram — ответить всё равно нечем
+    body: JSON.stringify({ parse_mode: 'HTML', ...body }),
+  }).catch(() => null); // не дошло до Telegram — ответить всё равно нечем
+
+const send = (env, chat, text) => api(env, 'sendMessage', { chat_id: chat, text, disable_web_page_preview: true });
+
+// Сводка с картинкой-шапкой; если Telegram не смог взять картинку, шлём тот же текст без неё.
+async function sendCard(env, chat, caption, origin) {
+  const r = await api(env, 'sendPhoto', { chat_id: chat, photo: `${origin}/img/bot-status.png`, caption });
+  if (!r?.ok) await send(env, chat, caption);
+}
 
 const plus = (n) => (n ? `+${n}` : '0');
 const num = (n) => Number(n || 0).toLocaleString('ru-RU').replace(/\s/g, '\u00A0');
@@ -28,8 +36,7 @@ export async function statusText(env) {
   const state = site.maintenance ? '🟠 тех. работы (вручную)' : isDown(site) ? '🟠 тех. работы (по расписанию)' : '🟢 работает';
   const todo = waiting.queue + waiting.shops;
   return [
-    '<b>tapty.</b>  ·  статус',
-    `<i>${astana()}</i>`,
+    `🕒 <i>${astana()}</i>`,
     '',
     `<b>Сайт:</b> ${state}`,
     '',
@@ -55,7 +62,7 @@ export async function telegramHook(request, env) {
   // Telegram повторяет запрос, пока не получит 200, поэтому отвечаем 200 всегда, а чужим ничего не пишем.
   if (!message || String(message.chat?.id) !== String(env.TELEGRAM_CHAT_ID)) return json({ ok: true });
   const command = String(message.text || '').split(/[\s@]/)[0];
-  if (command === '/status') await send(env, message.chat.id, await statusText(env));
+  if (command === '/status') await sendCard(env, message.chat.id, await statusText(env), new URL(request.url).origin);
   else if (command === '/start' || command === '/help') await send(env, message.chat.id, '<b>tapty.</b>\n\n/status — сводка по сайту');
   return json({ ok: true });
 }

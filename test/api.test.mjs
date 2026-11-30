@@ -1786,12 +1786,13 @@ try {
     assert.equal((await hook('/status@tapty_bot')).status, 200);
     assert.equal(sent.length, 1);
     assert.equal(sent[0].chat_id, 4242);
-    assert.match(sent[0].url, /^\/botbot-token\/sendMessage$/);
+    assert.match(sent[0].url, /^\/botbot-token\/sendPhoto$/);
+    assert.match(sent[0].photo, /\/img\/bot-status\.png$/);
     assert.equal(sent[0].parse_mode, 'HTML');
-    assert.match(sent[0].text, /Сайт:<\/b> 🟢 работает/);
-    assert.match(sent[0].text, /Пользователей: <b>\d+/);
-    assert.match(sent[0].text, /Объявлений: <b>\d+/);
-    assert.match(sent[0].text, /Ждёт модератора: <b>\d+/);
+    assert.match(sent[0].caption, /Сайт:<\/b> 🟢 работает/);
+    assert.match(sent[0].caption, /Пользователей: <b>\d+/);
+    assert.match(sent[0].caption, /Объявлений: <b>\d+/);
+    assert.match(sent[0].caption, /Ждёт модератора: <b>\d+/);
     await hook('что-то другое');
     assert.equal(sent.length, 1);
   });
