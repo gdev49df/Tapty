@@ -9,7 +9,7 @@ import * as reviews from './reviews.js';
 import * as favorites from './favorites.js';
 import * as shops from './shops.js';
 import * as panel from './panel.js';
-import { getSettings, publicConfig, saveSettings, siteSettings } from './site.js';
+import { getSettings, isDown, publicConfig, saveSettings, siteSettings } from './site.js';
 import { liftExpired, liftSometimes } from './bans.js';
 import { draftFromPhoto } from './ai.js';
 import { assist } from './assistant.js';
@@ -58,7 +58,7 @@ async function api(request, env, ctx, url) {
 
   if (method === 'GET' && path === '/config') return publicConfig(env);
   // Во время технических работ отвечают только настройки и админка.
-  if (!path.startsWith('/admin/') && (await siteSettings(env)).maintenance) fail(503, 'maintenance');
+  if (!path.startsWith('/admin/') && isDown(await siteSettings(env))) fail(503, 'maintenance');
   await liftSometimes(env);
   if (method === 'GET' && path === '/me') {
     const { user } = who;

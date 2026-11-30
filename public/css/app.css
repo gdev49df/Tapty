@@ -91,6 +91,7 @@ html.down { overflow: hidden; }
 .down-body h1 { margin-top: 32px; font-size: 28px; }
 .down-body p { max-width: 36ch; margin-top: 8px; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
 .down-body .btn { min-width: 200px; margin-top: 24px; }
+.down-body .down-until b { color: var(--text); font-weight: 600; }
 
 /* почему скрыто объявление */
 .item-info > .why { align-self: stretch; margin-top: 0; }

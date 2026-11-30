@@ -8,7 +8,28 @@ const field = (name, label, value, { max, hint = '', placeholder = '' }) => `
     ${hint ? `<small>${hint}</small>` : ''}
   </label>`;
 
+// Время работ хранится в секундах; в форме показывается и вводится по часам браузера.
+const pad = (n) => String(n).padStart(2, '0');
+const toLocal = (sec) => {
+  if (!sec) return '';
+  const d = new Date(sec * 1000);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+const toSec = (value) => (value ? Math.floor(new Date(value).getTime() / 1000) : 0);
+const when = (sec) => new Date(sec * 1000).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const WHEN = ['maintFrom', 'maintTo'];
+
+function downState(site) {
+  const now = Date.now() / 1000;
+  if (site.maintenance) return '<strong>Включены вручную.</strong> Посетители видят экран с большим логотипом, сайт не работает. Модерация открыта.';
+  if (site.down) return `<strong>Идут по расписанию${site.maintTo ? `, до ${when(site.maintTo)}` : ''}.</strong> Посетители видят экран с большим логотипом. Модерация открыта.`;
+  if (site.maintFrom > now) return `Запланированы: с ${when(site.maintFrom)}${site.maintTo ? ` до ${when(site.maintTo)}` : ', без конца: выключите вручную'}.`;
+  return 'Выключены. Включите сейчас или задайте время: сайт сам закроется и откроется, а на экране будет таймер.';
+}
+
 const FIELDS = {
+  maintTo: 'Окончание должно быть позже начала, а начало нужно задать',
+  maintFrom: 'Время указано неверно',
   telegram: 'Ссылка на Telegram не подходит',
   instagram: 'Ссылка на Instagram не подходит',
   stopwords: 'Каждое слово — от 3 до 40 знаков, всего не больше 80',
@@ -26,16 +47,19 @@ export default async function settings(ctx) {
 }
 
 function draw(ctx, { site, stopwords }) {
-  const on = site.maintenance;
+  const on = site.down;
   ctx.box.innerHTML = `<div class="adm-settings"><div class="adm-col">
     <form class="adm-card${on ? ' alert' : ''}" data-form="down">
       <h2>Тех. работы</h2>
-      <p>${on ? '<strong>Включены.</strong> Посетители видят экран с большим логотипом, сайт не работает. Модерация открыта.' : 'Выключены. Когда включите, посетители увидят экран «Тех. работы» с большим логотипом вместо сайта.'}</p>
+      <p>${downState(site)}</p>
       ${field('downRu', 'Сообщение на экране', site.downRu, { max: 300, placeholder: 'Обновляем сайт и скоро вернёмся.' })}
       ${field('downKk', 'То же на казахском', site.downKk, { max: 300, placeholder: 'Сайтты жаңартып жатырмыз, көп ұзамай ораламыз.' })}
+      <label class="field"><span>Закрыть сайт с</span><input class="input" type="datetime-local" name="maintFrom" value="${toLocal(site.maintFrom)}"></label>
+      <label class="field"><span>Открыть сайт в</span><input class="input" type="datetime-local" name="maintTo" value="${toLocal(site.maintTo)}">
+        <small>Время по часам вашего устройства. Пусто — без расписания. Посетители увидят на экране, когда работы закончатся.</small></label>
       <div class="adm-buttons">
-        <button type="button" class="btn small ${on ? '' : 'danger'}" data-switch>${on ? 'Выключить и открыть сайт' : 'Включить тех. работы'}</button>
-        <button class="btn small ghost">Сохранить сообщение</button>
+        <button type="button" class="btn small ${on ? '' : 'danger'}" data-switch>${on ? 'Выключить и открыть сайт' : 'Включить тех. работы сейчас'}</button>
+        <button class="btn small ghost">Сохранить сообщение и время</button>
       </div>
     </form>
     <form class="adm-card" data-form="words">
@@ -75,7 +99,7 @@ function draw(ctx, { site, stopwords }) {
       toast(FIELDS[e.field] || problem(e));
     }
   };
-  const values = (form) => Object.fromEntries(new FormData(form));
+  const values = (form) => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, WHEN.includes(k) ? toSec(v) : v]));
   $$('form', ctx.box).forEach((form) => {
     form.onsubmit = (e) => {
       e.preventDefault();
@@ -85,7 +109,9 @@ function draw(ctx, { site, stopwords }) {
   const toggle = $('[data-switch]', ctx.box);
   toggle.onclick = () => {
     if (!on && !sure(toggle)) return;
-    put(toggle, { ...values(toggle.form), maintenance: !on }, on ? 'Сайт снова открыт' : 'Тех. работы включены');
+    // выключение отменяет и расписание, иначе сайт закрылся бы снова
+    const body = on ? { ...values(toggle.form), maintenance: false, maintFrom: 0, maintTo: 0 } : { ...values(toggle.form), maintenance: true };
+    put(toggle, body, on ? 'Сайт снова открыт' : 'Тех. работы включены');
   };
   // Секрет создаётся в браузере и никуда не отправляется.
   const setup = $('[data-setup]', ctx.box);

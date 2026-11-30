@@ -2,7 +2,7 @@
 // режим технических работ и стоп-слова. Лежат в таблице meta.
 import { fail, json, normalizeText, now, readJson } from './util.js';
 
-const EMPTY = { telegram: '', instagram: '', promoRu: '', promoKk: '', maintenance: false, downRu: '', downKk: '' };
+const EMPTY = { telegram: '', instagram: '', promoRu: '', promoKk: '', maintenance: false, downRu: '', downKk: '', maintFrom: 0, maintTo: 0 };
 // чтобы не читать базу на каждый запрос; другие экземпляры воркера видят изменения не позже чем через это время
 const FRESH = 10;
 
@@ -14,6 +14,10 @@ export const STOP_WORDS = [
 ];
 
 let cache = null;
+
+// Работы идут, если включены вручную или сейчас внутри запланированного окна.
+// Время хранится в секундах; maintTo = 0 — окно без конца, пока модератор не выключит.
+export const isDown = (s) => s.maintenance || Boolean(s.maintFrom && now() >= s.maintFrom && (!s.maintTo || now() < s.maintTo));
 
 export async function siteSettings(env) {
   if (cache && now() - cache.at < FRESH) return cache.value;
@@ -32,7 +36,7 @@ export async function publicConfig(env) {
     googleClientId: env.GOOGLE_CLIENT_ID || '',
     social: { telegram: s.telegram, instagram: s.instagram },
     promo: { ru: s.promoRu, kk: s.promoKk },
-    maintenance: s.maintenance ? { ru: s.downRu, kk: s.downKk } : null,
+    maintenance: isDown(s) ? { ru: s.downRu, kk: s.downKk, ...(!s.maintenance && s.maintTo && { until: s.maintTo }) } : null,
   });
 }
 
@@ -51,7 +55,8 @@ export const matcher = (words) => {
 
 export async function getSettings(env) {
   cache = null;
-  return json({ site: await siteSettings(env), stopwords: await stopWords(env) });
+  const site = await siteSettings(env);
+  return json({ site: { ...site, down: isDown(site) }, stopwords: await stopWords(env) });
 }
 
 // Ссылка принимается целиком или одним именем: «@tapty», «t.me/tapty», «https://t.me/tapty».
@@ -73,6 +78,13 @@ const line = (name, value, max) => {
   return text.length > max ? fail(400, 'invalid', name) : text;
 };
 
+// Момент времени в секундах; пусто или 0 — не задан.
+function moment(name, value) {
+  if (value === '' || value === null || value === 0) return 0;
+  const n = Number(value);
+  return Number.isInteger(n) && n > 1e9 && n < 4e9 ? n : fail(400, 'invalid', name);
+}
+
 // Меняются только присланные поля.
 export async function saveSettings(request, env) {
   const body = await readJson(request);
@@ -83,6 +95,8 @@ export async function saveSettings(request, env) {
   for (const name of ['promoRu', 'promoKk']) if (has(name)) next[name] = line(name, body[name], 140);
   for (const name of ['downRu', 'downKk']) if (has(name)) next[name] = line(name, body[name], 300);
   if (has('maintenance')) next.maintenance = body.maintenance === true;
+  for (const name of ['maintFrom', 'maintTo']) if (has(name)) next[name] = moment(name, body[name]);
+  if (next.maintTo && (!next.maintFrom || next.maintTo <= next.maintFrom)) fail(400, 'invalid', 'maintTo');
   const save = env.DB.prepare('INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2');
   const statements = [save.bind('site', JSON.stringify(next))];
   if (has('stopwords')) {

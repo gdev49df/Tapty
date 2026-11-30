@@ -1653,6 +1653,23 @@ try {
     assert.equal((await admin('queue')).status, 200);
     await save({ maintenance: 'yes' });
     assert.equal((await call('/api/listings')).status, 200);
+    // расписание: окно в будущем ничего не закрывает, идущее закрывает и показывает время окончания
+    const sec = Math.floor(Date.now() / 1000);
+    assert.equal((await save({ maintFrom: sec + 3600, maintTo: sec + 7200 })).status, 200);
+    assert.equal((await call('/api/listings')).status, 200);
+    assert.equal((await call('/api/config')).data.maintenance, null);
+    assert.equal((await save({ maintFrom: sec + 3600, maintTo: sec + 60 })).data.field, 'maintTo');
+    assert.equal((await save({ maintFrom: 0, maintTo: sec + 60 })).data.field, 'maintTo');
+    assert.equal((await save({ maintFrom: 'вчера' })).data.field, 'maintFrom');
+    await save({ maintFrom: sec - 10, maintTo: sec + 3600 });
+    assert.equal((await call('/api/listings')).status, 503);
+    assert.equal((await call('/api/config')).data.maintenance.until, sec + 3600);
+    assert.equal((await admin('settings')).data.site.down, true);
+    // окно без конца держится, пока его не выключат
+    await save({ maintFrom: sec - 10, maintTo: 0 });
+    assert.equal((await call('/api/listings')).status, 503);
+    await save({ maintFrom: 0, maintTo: 0 });
+    assert.equal((await call('/api/listings')).status, 200);
   });
 
   await test('изменения с чужих сайтов не принимаются', async () => {

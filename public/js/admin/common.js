@@ -137,29 +137,28 @@ export function banClick(e, done) {
   return true;
 }
 
-// Причина, которую увидит пользователь: готовая или своя. null — передумали.
+// Причина, которую увидит пользователь: готовая (один клик, действие сразу) или своя. null — передумали.
 export function askReason({ title, presets, confirm }) {
   return new Promise((resolve) => {
     let reason = null;
     const s = sheet(
-      `<div class="adm-presets">${presets.map((p) => `<button type="button" class="chip" aria-pressed="false">${esc(p)}</button>`).join('')}</div>
-       <label class="field"><span>Причина, её увидит пользователь</span><textarea class="input" maxlength="200" rows="2"></textarea></label>
+      `<p class="muted small">Нажмите на причину — действие выполнится сразу, автор увидит её у себя в «Мои объявления».</p>
+       <div class="adm-presets">${presets.map((p) => `<button type="button" class="chip" data-preset>${esc(p)}</button>`).join('')}</div>
+       <label class="field"><span>Или напишите свою причину</span><textarea class="input" maxlength="200" rows="2"></textarea></label>
        <button type="button" class="btn wide" data-ok>${esc(confirm)}</button>`,
       { title, onClose: () => resolve(reason) }
     );
     const field = $('textarea', s.body);
-    const mark = () => $$('.chip', s.body).forEach((c) => c.setAttribute('aria-pressed', c.textContent === field.value));
-    field.oninput = mark;
     s.body.addEventListener('click', (e) => {
-      const chip = e.target.closest('.chip');
+      const chip = e.target.closest('[data-preset]');
       if (chip) {
-        field.value = chip.textContent;
-        mark();
+        reason = chip.textContent.trim();
+        return s.close();
       }
       if (!e.target.closest('[data-ok]')) return;
       if (!field.value.trim()) {
         field.focus();
-        return toast('Выберите или напишите причину');
+        return toast('Выберите причину или напишите свою');
       }
       reason = field.value.trim();
       s.close();

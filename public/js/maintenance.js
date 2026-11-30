@@ -12,6 +12,25 @@ let works = null; // сообщения модератора, пока идут 
 let allowed = true; // в админке заглушка не нужна
 let timer = 0;
 
+const untilText = (sec) =>
+  new Date(sec * 1000).toLocaleString(lang() === 'kk' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+// «через 1 ч 05 мин»: обновляется раз в секунду, пока экран открыт
+let asked = 0;
+function tick() {
+  const left = $('#down [data-left]');
+  if (!left || !works?.until) return;
+  const s = Math.max(0, works.until - Math.floor(Date.now() / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  left.textContent = s ? `(${t('downIn')} ${h ? `${h} ${t('hourShort')} ` : ''}${String(m).padStart(h ? 2 : 1, '0')} ${t('minShort')} ${String(s % 60).padStart(2, '0')} ${t('secShort')})` : '';
+  if (!s && Date.now() - asked > 5000) {
+    asked = Date.now();
+    check();
+  }
+}
+setInterval(tick, 1000);
+
 function paint() {
   const on = Boolean(works) && allowed;
   let box = $('#down');
@@ -31,9 +50,11 @@ function paint() {
       <img class="down-word" src="/img/tapty.svg" alt="tapty." width="2674" height="900">
       <h1>${esc(t('downTitle'))}</h1>
       <p>${esc(works[lang()] || works.ru || t('downText'))}</p>
+      ${works.until ? `<p class="down-until">${esc(t('downUntil'))} <b>${esc(untilText(works.until))}</b> <span data-left></span></p>` : ''}
       <button type="button" class="btn">${esc(t('downRefresh'))}</button>
     </div>`;
   $('button', box).onclick = () => location.reload();
+  tick();
 }
 
 function apply(site) {
