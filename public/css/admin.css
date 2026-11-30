@@ -54,7 +54,7 @@ mark { padding: 0 2px; border-radius: 3px; }
 .adm-list > li { border-bottom: 1px solid var(--line); }
 .adm-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 8px; border-radius: var(--r); text-align: left; }
 .adm-row:hover { background: var(--surface); }
-.adm-row.selected, .adm-table tr.selected { background: rgba(120, 55, 212, .08); }
+.adm-row.selected, .adm-table tr.selected { background: rgba(0, 0, 0, .06); }
 .adm-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .adm-row-text strong { font-weight: 600; }
 .adm-row-text small { color: var(--muted); font-size: 12px; }
