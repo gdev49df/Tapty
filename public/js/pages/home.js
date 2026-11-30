@@ -1,6 +1,6 @@
-import { api } from '../api.js';
+import { api, config } from '../api.js';
 import { CATEGORIES } from '../catalog.js';
-import { label, t } from '../i18n.js';
+import { label, lang, t } from '../i18n.js';
 import { icon } from '../icons.js';
 import { seenStrip } from '../recent.js';
 import { store } from '../store.js';
@@ -34,10 +34,12 @@ export default function home({ root, alive, onLeave, restored, go }) {
   const hidden = (id) => rest.some((c) => c.id === id);
 
   root.innerHTML = `
+    <section class="banners" hidden></section>
     <div class="cats" role="group" aria-label="${esc(t('category'))}">
       ${main.map((c) => tile(c, cat)).join('')}
       <button class="cat" data-more aria-haspopup="dialog" aria-current="${hidden(cat)}">${art('other')}${esc(label(CATEGORIES.find((c) => c.id === 'other')))}</button>
     </div>
+    <div class="chips picks" hidden></div>
     <form class="ask">
       <a class="ask-head" href="/assistant"><img src="/img/logo.webp" alt="" width="48" height="48"><span><strong>${esc(t('aiTitle'))}</strong><small>${esc(t('aiTeaser'))}</small></span></a>
       <div class="ask-field">
@@ -48,6 +50,38 @@ export default function home({ root, alive, onLeave, restored, go }) {
     <section class="seen" hidden></section>
     <div class="feed-head"><h1></h1><span></span></div>
     <div class="feed"></div>`;
+
+  // баннеры и подборки задаёт модератор в админке; пока их нет, места под них нет
+  config()
+    .then((cfg) => {
+      if (!alive()) return;
+      const kk = lang() === 'kk';
+      const title = (b) => (kk && b.kk) || b.ru;
+      const about = (b) => (kk && b.textKk) || b.textRu;
+      const banners = $('.banners', root);
+      if (cfg.banners?.length) {
+        banners.innerHTML = cfg.banners
+          .map((b) => {
+            const out = b.link.startsWith('https://');
+            const text = about(b);
+            return `<a class="banner banner-${esc(b.tone)}" href="${esc(b.link)}"${out ? ' target="_blank" rel="noopener"' : ''}><strong>${esc(title(b))}</strong>${text ? `<span>${esc(text)}</span>` : ''}</a>`;
+          })
+          .join('');
+        banners.hidden = false;
+      }
+      const picks = $('.picks', root);
+      if (cfg.collections?.length) {
+        picks.innerHTML = cfg.collections
+          .map((c) => {
+            const p = new URLSearchParams();
+            for (const k of ['cat', 'city', 'max', 'q']) if (c[k]) p.set(k, c[k]);
+            return `<a class="chip" href="/search?${esc(p.toString())}">${esc((kk && c.kk) || c.ru)}</a>`;
+          })
+          .join('');
+        picks.hidden = false;
+      }
+    })
+    .catch(() => {});
 
   let stop = () => {};
   const start = () => {

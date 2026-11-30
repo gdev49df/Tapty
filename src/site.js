@@ -1,8 +1,9 @@
 // Настройки сайта, которые модератор меняет без кода: ссылки на соцсети, текст плашки,
 // режим технических работ и стоп-слова. Лежат в таблице meta.
+import { CATEGORIES, CITIES } from '../public/js/catalog.js';
 import { fail, json, normalizeText, now, readJson } from './util.js';
 
-const EMPTY = { telegram: '', instagram: '', promoRu: '', promoKk: '', maintenance: false, downRu: '', downKk: '', maintFrom: 0, maintTo: 0 };
+const EMPTY = { telegram: '', instagram: '', promoRu: '', promoKk: '', maintenance: false, downRu: '', downKk: '', maintFrom: 0, maintTo: 0, banners: [], collections: [] };
 // чтобы не читать базу на каждый запрос; другие экземпляры воркера видят изменения не позже чем через это время
 const FRESH = 10;
 
@@ -36,6 +37,8 @@ export async function publicConfig(env) {
     googleClientId: env.GOOGLE_CLIENT_ID || '',
     social: { telegram: s.telegram, instagram: s.instagram },
     promo: { ru: s.promoRu, kk: s.promoKk },
+    banners: s.banners,
+    collections: s.collections,
     maintenance: isDown(s) ? { ru: s.downRu, kk: s.downKk, ...(!s.maintenance && s.maintTo && { until: s.maintTo }) } : null,
   });
 }
@@ -78,6 +81,42 @@ const line = (name, value, max) => {
   return text.length > max ? fail(400, 'invalid', name) : text;
 };
 
+export const TONES = ['purple', 'dark', 'green', 'orange'];
+
+// Баннер на главной: заголовок и короткий текст на двух языках, ссылка внутри сайта или https, цвет.
+function bannerList(value) {
+  if (!Array.isArray(value) || value.length > 5) fail(400, 'invalid', 'banners');
+  return value.map((b) => {
+    const ru = line('banners', b?.ru, 60);
+    const link = String(b?.link ?? '').trim();
+    if (!ru || !(/^\/(?!\/)\S{0,198}$/.test(link) || /^https:\/\/[^\s/]+\.[^\s]{1,180}$/.test(link))) fail(400, 'invalid', 'banners');
+    return {
+      ru,
+      kk: line('banners', b.kk, 60),
+      textRu: line('banners', b.textRu, 120),
+      textKk: line('banners', b.textKk, 120),
+      link,
+      tone: TONES.includes(b.tone) ? b.tone : 'purple',
+    };
+  });
+}
+
+// Подборка на главной: кнопка, которая открывает поиск с готовыми условиями.
+function collectionList(value) {
+  if (!Array.isArray(value) || value.length > 8) fail(400, 'invalid', 'collections');
+  return value.map((c) => {
+    const ru = line('collections', c?.ru, 40);
+    const cat = String(c.cat ?? '');
+    const city = String(c.city ?? '');
+    const max = Number(c.max) || 0;
+    if (!ru || (cat && !CATEGORIES.some((x) => x.id === cat)) || (city && !CITIES.some((x) => x.id === city))) fail(400, 'invalid', 'collections');
+    if (!Number.isInteger(max) || max < 0 || max > 1e9) fail(400, 'invalid', 'collections');
+    const q = line('collections', c.q, 60);
+    if (!cat && !city && !max && !q) fail(400, 'invalid', 'collections');
+    return { ru, kk: line('collections', c.kk, 40), cat, city, max, q };
+  });
+}
+
 // Момент времени в секундах; пусто или 0 — не задан.
 function moment(name, value) {
   if (value === '' || value === null || value === 0) return 0;
@@ -94,6 +133,8 @@ export async function saveSettings(request, env) {
   for (const name of ['telegram', 'instagram']) if (has(name)) next[name] = link(name, body[name]);
   for (const name of ['promoRu', 'promoKk']) if (has(name)) next[name] = line(name, body[name], 140);
   for (const name of ['downRu', 'downKk']) if (has(name)) next[name] = line(name, body[name], 300);
+  if (has('banners')) next.banners = bannerList(body.banners);
+  if (has('collections')) next.collections = collectionList(body.collections);
   if (has('maintenance')) next.maintenance = body.maintenance === true;
   for (const name of ['maintFrom', 'maintTo']) if (has(name)) next[name] = moment(name, body[name]);
   if (next.maintTo && (!next.maintFrom || next.maintTo <= next.maintFrom)) fail(400, 'invalid', 'maintTo');

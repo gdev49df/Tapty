@@ -297,3 +297,7 @@ blockquote { padding: 12px; background: var(--surface); border-radius: var(--r);
 @keyframes adm-to-side { to { transform: translateX(100%); } }
 @keyframes adm-near-in { from { opacity: 0; transform: translateX(40px); } }
 @keyframes adm-near-out { to { opacity: 0; transform: translateX(40px); } }
+
+/* строки списков в настройках: баннер или подборка */
+.adm-item { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; margin: 0 0 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); }
+.adm-item .btn { align-self: flex-start; }

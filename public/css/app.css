@@ -834,3 +834,18 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .share-row:hover { background: var(--surface); }
 .share-row .i { width: 20px; height: 20px; color: var(--muted); }
 .share-url { margin-top: 12px; overflow-wrap: anywhere; }
+
+/* ---------- баннеры и подборки на главной ---------- */
+.banners { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 16px -16px 0; padding: 0 16px; }
+.banners::-webkit-scrollbar { display: none; }
+.banner { flex: 0 0 min(88%, 420px); scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 96px; padding: 16px 20px; border-radius: var(--r-l); color: #fff; }
+.banner strong { font-size: 18px; line-height: 1.25; }
+.banner span { font-size: 14px; opacity: .92; }
+.banner-purple { background: var(--accent); }
+.banner-dark { background: #1f1f23; }
+.banner-green { background: #13744a; }
+.banner-orange { background: #b84f0b; }
+.picks { margin-top: -4px; }
+@media (min-width: 900px) {
+  .banners { margin-inline: 0; padding-inline: 0; }
+}

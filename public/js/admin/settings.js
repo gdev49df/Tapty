@@ -1,4 +1,5 @@
 // Настройки без кода: соцсети и плашка, тех. работы, стоп-слова, вход по коду.
+import { CATEGORIES, CITIES } from '../catalog.js';
 import { $, $$, esc, toast } from '../ui.js';
 import { access, problem, send, sure } from './common.js';
 
@@ -27,7 +28,31 @@ function downState(site) {
   return 'Выключены. Включите сейчас или задайте время: сайт сам закроется и откроется, а на экране будет таймер.';
 }
 
+const TONES = [['purple', 'Фиолетовый'], ['dark', 'Тёмный'], ['green', 'Зелёный'], ['orange', 'Оранжевый']];
+const options = (list, value, empty) =>
+  `<option value="">${esc(empty)}</option>${list.map(([id, text]) => `<option value="${esc(id)}"${id === value ? ' selected' : ''}>${esc(text)}</option>`).join('')}`;
+const input = (key, label, value, max, extra = '') =>
+  `<label class="field"><span>${label}</span><input class="input" data-k="${key}" value="${esc(value ?? '')}" maxlength="${max}" autocomplete="off" ${extra}></label>`;
+
+const bannerRow = (b = {}) => `<fieldset class="adm-item" data-row>
+  ${input('ru', 'Заголовок', b.ru, 60)}${input('kk', 'Заголовок на казахском', b.kk, 60)}
+  ${input('textRu', 'Текст под заголовком', b.textRu, 120)}${input('textKk', 'Текст на казахском', b.textKk, 120)}
+  ${input('link', 'Куда ведёт', b.link, 200, 'placeholder="/search?cat=electronics или https://…"')}
+  <label class="field"><span>Цвет</span><select class="input" data-k="tone">${TONES.map(([id, text]) => `<option value="${id}"${id === (b.tone || 'purple') ? ' selected' : ''}>${text}</option>`).join('')}</select></label>
+  <button type="button" class="btn small ghost warn" data-remove>Убрать баннер</button>
+</fieldset>`;
+
+const collectionRow = (c = {}) => `<fieldset class="adm-item" data-row>
+  ${input('ru', 'Название кнопки', c.ru, 40, 'placeholder="Телефоны до 100 000 ₸"')}${input('kk', 'То же на казахском', c.kk, 40)}
+  <label class="field"><span>Категория</span><select class="input" data-k="cat">${options(CATEGORIES.map((x) => [x.id, x.ru]), c.cat, 'Любая')}</select></label>
+  <label class="field"><span>Город</span><select class="input" data-k="city">${options(CITIES.map((x) => [x.id, x.ru]), c.city, 'Любой, как выбрал посетитель')}</select></label>
+  ${input('max', 'Цена не больше, ₸', c.max || '', 10, 'inputmode="numeric"')}${input('q', 'Слова для поиска', c.q, 60)}
+  <button type="button" class="btn small ghost warn" data-remove>Убрать подборку</button>
+</fieldset>`;
+
 const FIELDS = {
+  banners: 'У каждого баннера нужны заголовок и ссылка: внутри сайта (/search?…) или на https://',
+  collections: 'У каждой подборки нужны название и хотя бы одно условие',
   maintTo: 'Окончание должно быть позже начала, а начало нужно задать',
   maintFrom: 'Время указано неверно',
   telegram: 'Ссылка на Telegram не подходит',
@@ -47,6 +72,7 @@ export default async function settings(ctx) {
 }
 
 function draw(ctx, { site, stopwords }) {
+  const { banners = [], collections = [] } = site;
   const on = site.down;
   ctx.box.innerHTML = `<div class="adm-settings"><div class="adm-col">
     <form class="adm-card${on ? ' alert' : ''}" data-form="down">
@@ -69,6 +95,18 @@ function draw(ctx, { site, stopwords }) {
         <small>Новое или изменённое объявление с таким словом не публикуется, пока вы не одобрите его в «Объявления» → «Под вопросом». Остальные публикуются сразу. Достаточно начала слова: «наркот» найдёт и «наркотики».</small>
       </label>
       <div class="adm-buttons"><button class="btn small">Сохранить список</button></div>
+    </form>
+    <form class="adm-card" data-form="banners" data-rows>
+      <h2>Баннеры на главной</h2>
+      <p>Цветные плашки над категориями, до 5. Для акции, новости или подборки. Пусто — на главной ничего не появится.</p>
+      <div data-list>${banners.map(bannerRow).join('')}</div>
+      <div class="adm-buttons"><button type="button" class="btn small ghost" data-add>Добавить баннер</button><button class="btn small">Сохранить баннеры</button></div>
+    </form>
+    <form class="adm-card" data-form="collections" data-rows>
+      <h2>Подборки на главной</h2>
+      <p>Кнопки под категориями, до 8. Нажатие открывает поиск с готовыми условиями: например «Телефоны до 100 000 ₸».</p>
+      <div data-list>${collections.map(collectionRow).join('')}</div>
+      <div class="adm-buttons"><button type="button" class="btn small ghost" data-add>Добавить подборку</button><button class="btn small">Сохранить подборки</button></div>
     </form>
     </div><div class="adm-col">
     <form class="adm-card" data-form="social">
@@ -100,10 +138,24 @@ function draw(ctx, { site, stopwords }) {
     }
   };
   const values = (form) => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, WHEN.includes(k) ? toSec(v) : v]));
+  // баннеры и подборки — списки строк: каждая строка собирается в объект по полям data-k
+  const rows = (form) =>
+    $$('[data-row]', form).map((row) => Object.fromEntries($$('[data-k]', row).map((el) => [el.dataset.k, el.value])));
+  $$('form[data-rows]', ctx.box).forEach((form) => {
+    const key = form.dataset.form;
+    const make = key === 'banners' ? bannerRow : collectionRow;
+    $('[data-add]', form).onclick = () => {
+      $('[data-list]', form).insertAdjacentHTML('beforeend', make());
+      $$('[data-row]', form).at(-1).querySelector('input')?.focus();
+    };
+    form.onclick = (e) => e.target.closest('[data-remove]')?.closest('[data-row]').remove();
+  });
   $$('form', ctx.box).forEach((form) => {
     form.onsubmit = (e) => {
       e.preventDefault();
-      put($('button:not([type])', form), values(form), 'Сохранено');
+      const key = form.dataset.form;
+      const body = form.hasAttribute('data-rows') ? { [key]: rows(form) } : values(form);
+      put($('button:not([type])', form), body, 'Сохранено');
     };
   });
   const toggle = $('[data-switch]', ctx.box);

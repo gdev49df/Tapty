@@ -69,8 +69,11 @@ async function stop() {
 }
 
 const key = () => randomBytes(32).toString('hex');
+// Общий предел запросов с адреса — 600 в минуту. Весь прогон с одного адреса упирался бы в него случайным
+// образом, поэтому у каждой проверки свой адрес по умолчанию (внутри неё он один: пределы на адрес работают).
+let byDefault = '198.18.0.1';
 async function call(path, { token, method = 'GET', body, headers = {} } = {}) {
-  const h = { ...headers };
+  const h = { 'cf-connecting-ip': byDefault, ...headers };
   if (token) h.authorization = `Bearer ${token}`;
   if (body && !(body instanceof FormData) && !(body instanceof Uint8Array)) {
     h['content-type'] = 'application/json';
@@ -121,6 +124,7 @@ const listing = (over = {}) => ({
 
 let passed = 0;
 async function test(name, fn) {
+  byDefault = `198.18.${Math.floor(passed / 250)}.${(passed % 250) + 1}`;
   await fn();
   passed++;
   console.log('ok -', name);
@@ -1697,6 +1701,26 @@ try {
     assert.equal((await admin('queue')).status, 200);
     await save({ maintenance: 'yes' });
     assert.equal((await call('/api/listings')).status, 200);
+    // баннеры и подборки на главной
+    const banner = { ru: 'Скидки недели', kk: '', textRu: 'Смотрите подборку', textKk: '', link: '/search?cat=electronics', tone: 'green' };
+    assert.equal((await save({ banners: [banner, { ...banner, link: 'javascript:alert(1)' }] })).data.field, 'banners');
+    assert.equal((await save({ banners: [{ ...banner, link: '//evil.example' }] })).data.field, 'banners');
+    assert.equal((await save({ banners: [{ ...banner, ru: '' }] })).data.field, 'banners');
+    assert.equal((await save({ banners: Array(6).fill(banner) })).data.field, 'banners');
+    assert.equal((await save({ banners: [{ ...banner, link: 'https://tapty.gdev.uk/rules', tone: 'pink' }] })).status, 200);
+    assert.equal((await call('/api/config')).data.banners[0].tone, 'purple');
+    assert.equal((await save({ banners: [banner] })).status, 200);
+    const pick = { ru: 'Телефоны до 100 000 ₸', kk: '', cat: 'electronics', city: '', max: '100000', q: '' };
+    for (const bad of [{ ...pick, cat: 'moon' }, { ...pick, city: 'moon' }, { ...pick, cat: '', max: 0 }, { ...pick, ru: '' }, { ...pick, max: -5 }]) {
+      assert.equal((await save({ collections: [bad] })).data.field, 'collections', JSON.stringify(bad));
+    }
+    assert.equal((await save({ collections: [pick] })).status, 200);
+    config = (await call('/api/config')).data;
+    assert.deepEqual([config.banners, config.collections.map((c) => [c.cat, c.max])], [[banner], [['electronics', 100000]]]);
+    // остальные настройки не затронуты
+    assert.equal(config.social.telegram, 'https://t.me/tapty_kz');
+    await save({ banners: [], collections: [] });
+    assert.deepEqual((await call('/api/config')).data.banners, []);
     // расписание: окно в будущем ничего не закрывает, идущее закрывает и показывает время окончания
     const sec = Math.floor(Date.now() / 1000);
     assert.equal((await save({ maintFrom: sec + 3600, maintTo: sec + 7200 })).status, 200);
