@@ -93,7 +93,7 @@ export const statusText = async (env) => (await statusData(env)).text;
 async function sendCard(env, chat, origin) {
   const { text, chart } = await statusData(env);
   const markup = buttons(origin);
-  for (const photo of [chart, `${origin}/img/bot-card.png`]) {
+  for (const photo of [chart, `${origin}/img/bot-card-bw.png`]) {
     if ((await api(env, 'sendPhoto', { chat_id: chat, photo, caption: text, reply_markup: markup }))?.ok) return;
   }
   await send(env, chat, text, { reply_markup: markup });
