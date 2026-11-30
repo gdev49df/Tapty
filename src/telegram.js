@@ -11,10 +11,13 @@ const send = (env, chat, text) =>
   fetch(`${env.TELEGRAM_API || 'https://api.telegram.org'}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: chat, text }),
+    body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true }),
   }).catch(() => {}); // не дошло до Telegram — ответить всё равно нечем
 
 const plus = (n) => (n ? `+${n}` : '0');
+const num = (n) => Number(n || 0).toLocaleString('ru-RU').replace(/\s/g, '\u00A0');
+const astana = () =>
+  new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Almaty', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date());
 
 export async function statusText(env) {
   const [site, waiting, { totals, today, week }] = await Promise.all([
@@ -22,20 +25,25 @@ export async function statusText(env) {
     counts(env).then((r) => r.json()),
     stats(env).then((r) => r.json()),
   ]);
-  const state = site.maintenance ? 'тех. работы (включены вручную)' : isDown(site) ? 'тех. работы (по расписанию)' : 'работает';
+  const state = site.maintenance ? '🟠 тех. работы (вручную)' : isDown(site) ? '🟠 тех. работы (по расписанию)' : '🟢 работает';
+  const todo = waiting.queue + waiting.shops;
   return [
-    'tapty.: статус',
+    '<b>tapty.</b>  ·  статус',
+    `<i>${astana()}</i>`,
     '',
-    `Сайт: ${state}`,
-    `Пользователей: ${totals.users} (сегодня ${plus(today.users)}, за неделю ${plus(week.users)})`,
-    `Объявлений: ${totals.listings} (сегодня ${plus(today.listings)}, за неделю ${plus(week.listings)})`,
-    `Магазинов: ${totals.shops} (за неделю ${plus(week.shops)})`,
-    `Сообщений: сегодня ${today.messages}, за неделю ${week.messages}`,
+    `<b>Сайт:</b> ${state}`,
     '',
-    `Ждёт модератора: ${waiting.queue}`,
-    `Магазинов на проверке: ${waiting.shops}`,
-    `Скрыто сайтом: ${waiting.hidden}`,
-    `Заблокировано: ${waiting.users}`,
+    '<b>Всего</b>',
+    `👥 Пользователей: <b>${num(totals.users)}</b>  <i>(сегодня ${plus(today.users)}, неделя ${plus(week.users)})</i>`,
+    `📦 Объявлений: <b>${num(totals.listings)}</b>  <i>(сегодня ${plus(today.listings)}, неделя ${plus(week.listings)})</i>`,
+    `🏪 Магазинов: <b>${num(totals.shops)}</b>  <i>(неделя ${plus(week.shops)})</i>`,
+    `💬 Сообщений: <b>${num(today.messages)}</b> сегодня, <b>${num(week.messages)}</b> за неделю`,
+    '',
+    `<b>Модерация</b>  ${todo ? '⚠️' : '✅'}`,
+    `Ждёт модератора: <b>${waiting.queue}</b>`,
+    `Магазинов на проверке: <b>${waiting.shops}</b>`,
+    `Скрыто сайтом: <b>${waiting.hidden}</b>`,
+    `Заблокировано: <b>${waiting.users}</b>`,
   ].join('\n');
 }
 
@@ -48,6 +56,6 @@ export async function telegramHook(request, env) {
   if (!message || String(message.chat?.id) !== String(env.TELEGRAM_CHAT_ID)) return json({ ok: true });
   const command = String(message.text || '').split(/[\s@]/)[0];
   if (command === '/status') await send(env, message.chat.id, await statusText(env));
-  else if (command === '/start' || command === '/help') await send(env, message.chat.id, 'Команды:\n/status: сводка по сайту');
+  else if (command === '/start' || command === '/help') await send(env, message.chat.id, '<b>tapty.</b>\n\n/status — сводка по сайту');
   return json({ ok: true });
 }

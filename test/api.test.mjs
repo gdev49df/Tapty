@@ -1787,8 +1787,11 @@ try {
     assert.equal(sent.length, 1);
     assert.equal(sent[0].chat_id, 4242);
     assert.match(sent[0].url, /^\/botbot-token\/sendMessage$/);
-    assert.match(sent[0].text, /Сайт: работает\nПользователей: \d+ .*\nОбъявлений: \d+ /);
-    assert.match(sent[0].text, /Ждёт модератора: \d+/);
+    assert.equal(sent[0].parse_mode, 'HTML');
+    assert.match(sent[0].text, /Сайт:<\/b> 🟢 работает/);
+    assert.match(sent[0].text, /Пользователей: <b>\d+/);
+    assert.match(sent[0].text, /Объявлений: <b>\d+/);
+    assert.match(sent[0].text, /Ждёт модератора: <b>\d+/);
     await hook('что-то другое');
     assert.equal(sent.length, 1);
   });
