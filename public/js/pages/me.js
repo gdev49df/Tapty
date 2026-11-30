@@ -63,6 +63,7 @@ export default async function me({ root, alive, rerender }) {
         .catch(() => {});
     } else {
       account.classList.add('auth-window');
+      $('.page-head h1', root).textContent = t('signIn');
       authForm(account, { note: t('authWhy'), onDone: rerender });
     }
   } catch (e) {
