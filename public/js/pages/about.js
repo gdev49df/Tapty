@@ -13,7 +13,6 @@ const TEXT = {
     post: 'Подать объявление',
     catalog: 'Смотреть объявления',
     shown: [['Куртка зимняя', '24 000 ₸', 'Астана'], ['Смартфон', '180 000 ₸', 'Алматы'], ['Диван угловой', '95 000 ₸', 'Шымкент']],
-    checked: 'Проверено модерацией',
     missionTitle: 'Наши принципы',
     mission: [
       ['Честность', 'Объявления проверяет модерация, а жалобы на обман рассматриваются быстро.'],
@@ -51,7 +50,6 @@ const TEXT = {
     post: 'Хабарландыру беру',
     catalog: 'Хабарландыруларды көру',
     shown: [['Қысқы күртеше', '24 000 ₸', 'Астана'], ['Смартфон', '180 000 ₸', 'Алматы'], ['Бұрыштық диван', '95 000 ₸', 'Шымкент']],
-    checked: 'Модерация тексерген',
     missionTitle: 'Біздің қағидаттар',
     mission: [
       ['Адалдық', 'Хабарландыруларды модерация тексереді, алаяқтыққа шағымдар тез қаралады.'],
@@ -99,7 +97,6 @@ export default function about({ root }) {
         </div>
         <div class="ah-art" aria-hidden="true">
           ${x.shown.map(([name, price, city], i) => `<div class="ah-card c${i + 1}"><div class="ah-pic"><img src="/img/about-${['jacket', 'phone', 'sofa'][i]}.webp" alt="" loading="lazy"></div><b>${esc(name)}</b><strong>${esc(price)}</strong><small>${icon('pin')}${esc(city)}</small></div>`).join('')}
-          <div class="ah-chip">${icon('shield')}${esc(x.checked)}</div>
         </div>
       </section>
       <section data-reveal><h2>${esc(x.missionTitle)}</h2>
