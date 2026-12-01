@@ -1130,3 +1130,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .composer .input { min-height: 50px; }
 /* высота однострочного поля задана явно, а не зависит от шрифта и масштаба */
 .composer .input { box-sizing: border-box; height: 50px; min-height: 50px; padding: 12px 16px; line-height: 24px; }
+/* плашка состояния — ровная «таблетка», отступ от угла фото одинаковый со всех сторон */
+.cond-badge { left: 10px; top: 10px; max-width: calc(100% - 20px); padding: 3px 10px; border-radius: 999px; }
+.card-photo { isolation: isolate; }
+.card-photo img { border-radius: inherit; }
