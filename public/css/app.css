@@ -1111,3 +1111,9 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   .inbox .msg p { background: var(--surface-2); }
   .inbox .msg.mine p { background: var(--accent); }
 }
+/* крестик удаления диалога занимает место времени, а не лежит поверх текста */
+@media (hover: hover) {
+  .dialogs a { padding-right: 12px; }
+  .dialog-remove { top: 10px; right: 12px; width: 28px; height: 28px; margin-top: 0; border-radius: 50%; }
+  .dialogs li:hover .dialog-text > span:first-child > small, .dialogs li:focus-within .dialog-text > span:first-child > small { visibility: hidden; }
+}
