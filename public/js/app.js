@@ -14,6 +14,7 @@ import fav from './pages/fav.js';
 import subscriptions from './pages/subscriptions.js';
 import cabinet from './pages/cabinet.js';
 import docs from './pages/docs.js';
+import about from './pages/about.js';
 import me from './pages/me.js';
 import rules from './pages/rules.js';
 import legal from './pages/legal.js';
@@ -54,6 +55,7 @@ const ROUTES = [
   [/^\/subscriptions$/, subscriptions, 'me'],
   [/^\/cabinet$/, cabinet, 'me'],
   [/^\/docs$/, docs, 'me'],
+  [/^\/about$/, about, 'me'],
   [/^\/chats$/, chats, 'chats'],
   [/^\/chat\/(\d+)$/, chatPage, 'chats'],
   [/^\/me$/, me, 'me'],

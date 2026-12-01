@@ -940,3 +940,27 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .ai-ideas .i { width: 20px; height: 20px; padding: 0; background: none; color: var(--accent-ink); }
 .cat { hyphens: none; word-break: normal; overflow-wrap: normal; }
 .hero-cta { white-space: nowrap; }
+
+.about { display: grid; gap: 40px; max-width: 960px; margin: 0 auto; padding: 16px 16px 24px; }
+.about h2 { font-size: 22px; margin-bottom: 16px; }
+.about h3 { font-size: 16px; }
+.about-hero h1 { font-size: 32px; line-height: 1.1; }
+.about-hero p { margin-top: 12px; max-width: 56ch; font-size: 17px; color: var(--text-2); }
+.about-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.about-grid { display: grid; gap: 12px; }
+@media (min-width: 700px) { .about-grid { grid-template-columns: repeat(3, 1fr); } .about-grid.two { grid-template-columns: repeat(2, 1fr); } .about-hero h1 { font-size: 44px; } }
+.about-grid article, .about-how { display: grid; align-content: start; gap: 6px; padding: 20px; background: var(--surface); border-radius: var(--r-l); }
+.about-grid p { color: var(--muted); font-size: 14px; }
+.about .num, .about-how b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 14px; }
+.about .ico { width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); display: grid; place-items: center; color: var(--accent-ink); }
+.about-how ol { list-style: none; display: grid; gap: 12px; margin-top: 8px; }
+.about-how li { display: flex; gap: 12px; align-items: center; }
+.about-faq { display: grid; gap: 8px; }
+.about-faq details { background: var(--surface); border-radius: var(--r-l); padding: 0 20px; }
+.about-faq summary { cursor: pointer; padding: 16px 0; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.about-faq summary::after { content: '+'; color: var(--muted); }
+.about-faq details[open] summary::after { content: '−'; }
+.about-faq p { padding-bottom: 16px; color: var(--text-2); }
+.about-cta { text-align: center; padding: 32px 20px; background: var(--surface); border-radius: var(--r-l); display: grid; justify-items: center; gap: 8px; }
+.about-cta h2 { margin: 0; }
+.about-cta p { color: var(--muted); margin-bottom: 8px; }
