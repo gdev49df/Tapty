@@ -149,6 +149,13 @@ async function render({ restored = false } = {}) {
 function paintHearts() {
   for (const heart of $$('[data-fav]')) {
     const on = favorites.has(Number(heart.dataset.fav));
+    // анимация только в момент, когда сердечко включают
+    if (on && heart.getAttribute('aria-pressed') === 'false') {
+      heart.classList.remove('pop');
+      void heart.offsetWidth;
+      heart.classList.add('pop');
+      heart.addEventListener('animationend', () => heart.classList.remove('pop'), { once: true });
+    }
     heart.setAttribute('aria-pressed', on);
     heart.setAttribute('aria-label', t(on ? 'fromFav' : 'toFav'));
   }

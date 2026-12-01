@@ -1047,3 +1047,11 @@ body[data-page='chat'] { overflow-x: clip; }
   .msg.mine.new { animation-name: msg-mine; transform-origin: right bottom; }
   .composer .btn.fly .i { animation: send-fly .5s var(--ease); }
 }
+
+/* сердечко: пружинит и пускает кольцо, когда его включают */
+@keyframes heart-pop { 0% { scale: 1; } 30% { scale: .7; } 60% { scale: 1.3; } 100% { scale: 1; } }
+@keyframes heart-ring { from { opacity: .55; scale: .5; } to { opacity: 0; scale: 1.7; } }
+@media (prefers-reduced-motion: no-preference) {
+  .heart.pop .i { animation: heart-pop .5s var(--ease); }
+  .heart.pop::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); pointer-events: none; animation: heart-ring .5s ease-out forwards; }
+}
