@@ -11,7 +11,7 @@ let cache = null;
 
 // Четыре категории на виду, остальные открываются плиткой «Другое».
 // Большой блок «Находите нужное…» над категориями: выключен, включается одной буквой.
-const SHOW_HERO = false;
+const SHOW_HERO = true;
 const MAIN = ['clothes', 'electronics', 'transport', 'realty'];
 const art = (id) => `<span>${icon('cat_' + id)}</span>`;
 
