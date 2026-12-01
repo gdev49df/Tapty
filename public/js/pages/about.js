@@ -6,10 +6,14 @@ import { esc } from '../ui.js';
 const TEXT = {
   ru: {
     crumbs: ['Главная', 'О tapty'],
-    title: 'О tapty',
-    lead: 'tapty — бесплатные объявления Казахстана. Покупайте и продавайте вещи рядом с домом: от телефонов и одежды до квартир и услуг.',
+    badge: 'О tapty',
+    title: ['Находите нужное,', 'продавайте ненужное'],
+    lead: 'tapty — площадка бесплатных объявлений Казахстана, где частные продавцы и небольшие магазины встречают своих покупателей. Без лишних шагов, с модерацией и прямой связью.',
     post: 'Подать объявление',
-    catalog: 'Смотреть каталог',
+    catalog: 'Смотреть объявления',
+    shown: [['Куртка зимняя', '24 000 ₸', 'Астана'], ['Смартфон', '180 000 ₸', 'Алматы'], ['Диван угловой', '95 000 ₸', 'Шымкент']],
+    toast: ['Новое объявление', 'в вашем магазине'],
+    checked: 'Проверено модерацией',
     missionTitle: 'Наши принципы',
     mission: [
       ['Честность', 'Объявления проверяет модерация, а жалобы на обман рассматриваются быстро.'],
@@ -41,10 +45,14 @@ const TEXT = {
   },
   kk: {
     crumbs: ['Басты бет', 'tapty туралы'],
-    title: 'tapty туралы',
+    badge: 'tapty туралы',
+    title: ['Қажеттіні табыңыз,', 'қажетсізді сатыңыз'],
     lead: 'tapty — Қазақстанның тегін хабарландырулары. Телефоннан киімге, пәтерден қызметке дейін үйіңіздің қасында сатып алыңыз және сатыңыз.',
     post: 'Хабарландыру беру',
-    catalog: 'Каталогты ашу',
+    catalog: 'Хабарландыруларды көру',
+    shown: [['Қысқы күртеше', '24 000 ₸', 'Астана'], ['Смартфон', '180 000 ₸', 'Алматы'], ['Бұрыштық диван', '95 000 ₸', 'Шымкент']],
+    toast: ['Жаңа хабарландыру', 'сіздің дүкеніңізде'],
+    checked: 'Модерация тексерген',
     missionTitle: 'Біздің қағидаттар',
     mission: [
       ['Адалдық', 'Хабарландыруларды модерация тексереді, алаяқтыққа шағымдар тез қаралады.'],
@@ -84,9 +92,18 @@ export default function about({ root }) {
     <div class="about">
       <nav class="crumbs"><a href="/">${esc(x.crumbs[0])}</a><span>/</span><b>${esc(x.crumbs[1])}</b></nav>
       <section class="about-hero">
-        <h1>${esc(x.title)}</h1>
-        <p>${esc(x.lead)}</p>
-        <div class="about-actions"><a class="btn" href="/new">${icon('plus')}${esc(x.post)}</a><a class="btn ghost" href="/">${esc(x.catalog)}</a></div>
+        <div class="ah-text">
+          <span class="ah-badge"><img src="/img/logo.webp" alt="" width="20" height="20">${esc(x.badge)}</span>
+          <h1>${esc(x.title[0])}<br><em>${esc(x.title[1])}</em></h1>
+          <p>${esc(x.lead)}</p>
+          <div class="about-actions"><a class="btn" href="/">${esc(x.catalog)}${icon('next')}</a><a class="btn ghost" href="/new">${esc(x.post)}</a></div>
+        </div>
+        <div class="ah-art" aria-hidden="true">
+          <img class="ah-logo" src="/img/logo-big.webp" alt="" width="72" height="72">
+          ${x.shown.map(([name, price, city], i) => `<div class="ah-card c${i + 1}"><div class="ah-pic">${icon(['cat_clothes', 'cat_electronics', 'cat_home_garden'][i])}</div><b>${esc(name)}</b><strong>${esc(price)}</strong><small>${icon('pin')}${esc(city)}</small></div>`).join('')}
+          <div class="ah-toast">${icon('chat')}<span><b>${esc(x.toast[0])}</b>${esc(x.toast[1])}</span></div>
+          <div class="ah-chip">${icon('shield')}${esc(x.checked)}</div>
+        </div>
       </section>
       <section><h2>${esc(x.missionTitle)}</h2>
         <div class="about-grid three">${x.mission.map(([h, p], i) => `<article><b class="num">${i + 1}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
