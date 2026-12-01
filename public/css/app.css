@@ -1262,3 +1262,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .cab-private { max-width: 520px; }
 .seller-about { color: var(--text-2); overflow-wrap: anywhere; }
 .cab-kind { align-self: flex-start; width: fit-content; }
+
+/* клавиатура открыта: страница высотой с видимую область, поле ввода без нижнего отступа под «домик» */
+body.kb .chat { min-height: var(--vvh); }
+body.kb .composer { padding-bottom: 12px; }

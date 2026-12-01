@@ -381,6 +381,24 @@ export default async function chatPage({ root, params, alive, back, go, rerender
     input.style.height = `${Math.max(50, Math.min(input.scrollHeight + 2, 140))}px`;
   };
   input.addEventListener('input', resize);
+
+  // Экранная клавиатура: страница подгоняется под видимую область, без пустой полосы под полем ввода.
+  const vv = window.visualViewport;
+  const fit = () => {
+    if (!vv || wide()) return;
+    const open = innerHeight - vv.height > 120;
+    document.body.classList.toggle('kb', open);
+    document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+    if (open) toEnd();
+  };
+  if (vv) {
+    vv.addEventListener('resize', fit);
+    onLeave(() => {
+      vv.removeEventListener('resize', fit);
+      document.body.classList.remove('kb');
+      document.documentElement.style.removeProperty('--vvh');
+    });
+  }
   input.addEventListener('keydown', (e) => {
     // На компьютере Enter отправляет, Shift+Enter переносит строку.
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) {
