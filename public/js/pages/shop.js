@@ -59,7 +59,7 @@ export default async function shopPage({ root, params, alive, back }) {
   if (location.pathname !== canonical) history.replaceState(history.state, '', canonical);
   const actions = `
       <div class="shop-actions">
-        ${shop.mine ? `<a class="btn" href="/shop">${icon('edit')}${esc(t('edit'))}</a>` : `<button type="button" class="btn" data-call>${icon('phone')}${esc(t('shopPhoneShow'))}</button>`}
+        ${shop.mine ? `<a class="btn" href="/cabinet/profile">${icon('edit')}${esc(t('edit'))}</a>` : `<button type="button" class="btn" data-call>${icon('phone')}${esc(t('shopPhoneShow'))}</button>`}
         ${shop.mine ? '' : `<button type="button" class="btn ghost" data-follow aria-pressed="${Boolean(shop.following)}">${esc(t(shop.following ? 'following' : 'follow'))}</button>`}
         <button type="button" class="btn ghost" data-share>${icon('share')}${esc(t('share'))}</button>
       </div>`;

@@ -27,7 +27,6 @@ import shop from './pages/shop.js';
 import { catPage, cityPage } from './pages/landing.js';
 import { store } from './store.js';
 import './push.js';
-import myShop from './pages/myshop.js';
 import { footer } from './footer.js';
 import { promo } from './promo.js';
 import { maintenance } from './maintenance.js';
@@ -49,7 +48,8 @@ const ROUTES = [
   [/^\/edit\/(\d+)$/, post, 'me'],
   [/^\/item\/(\d+)$/, item, ''],
   [/^\/seller\/(\d+)$/, seller, ''],
-  [/^\/shop$/, myShop, 'me'],
+  // «Мой магазин» теперь вкладка кабинета; старая ссылка ведёт туда
+  [/^\/shop$/, function toCabinet({ go }) { go('/cabinet/profile', { replace: true }); }, 'me'],
   [/^\/shop\/(\d+)$/, shop, ''],
   [/^\/store\/([^/]+)$/, shop, ''],
   [/^\/fav$/, fav, 'fav'],
@@ -127,7 +127,7 @@ async function render({ restored = false } = {}) {
   // В переписке полоса выдавила бы поле ввода за экран.
   promo.update(false); // полоса про соцсети отключена
   // В форме, профиле и модерации подвал только мешает.
-  footer.update(![post, me, myShop, chats, chatPage, assistant, admin].includes(page));
+  footer.update(![post, me, chats, chatPage, assistant, admin].includes(page));
   maintenance.update(page !== admin);
 
   view.innerHTML = '';

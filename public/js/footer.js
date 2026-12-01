@@ -18,7 +18,7 @@ function draw() {
         <a href="/new" class="btn ghost">${esc(t('postAd'))}</a>
       </div>
       ${column(t('forBuyers'), [['/', t('allAds')], ['/fav', t('fav')], ['/chats', t('messages')], ['/assistant', t('aiTitle')]])}
-      ${column(t('forSellers'), [['/new', t('postAd')], ['/me', t('myAds')], ['/shop', t('shopOpen')]])}
+      ${column(t('forSellers'), [['/new', t('postAd')], ['/me', t('myAds')], ['/cabinet/profile', t('shopOpen')]])}
       ${column(t('help'), [
         ['/about', t('aboutLink')],
         ['/rules', t('rules')],

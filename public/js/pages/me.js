@@ -57,7 +57,6 @@ export default async function me({ root, alive, rerender }) {
         .then(({ shop }) => {
           if (!alive() || !shop) return;
           const row = $('[data-shop]', root);
-          $('span', row).textContent = t('shopMine');
           const state = $('small', row);
           state.textContent = t(`shopSt_${shop.status}`);
           if (shop.status === 'rejected') state.className = 'todo';
@@ -154,9 +153,8 @@ export default async function me({ root, alive, rerender }) {
     menu.innerHTML = [
       user &&
         group(t('gSell'), [
-          `<li><a href="/shop" data-shop>${inner('store', t('shopProfile'), '')}</a></li>`,
+          `<li><a href="/cabinet" data-shop>${inner('store', t('cabinet'), '')}</a></li>`,
           `<li><button data-menu="ads">${icon('grid')}<span>${esc(t('myAds'))}</span><small data-ads-count></small>${icon('next')}</button></li>`,
-          link('/cabinet', 'sliders', t('cabinet')),
         ]),
       user && group(t('gBuy'), [link('/fav', 'heart', t('fav')), link('/subscriptions', 'pushpin', t('mySubs')), link('/chats', 'chat', t('messages'))]),
       group(t('gLook'), [
