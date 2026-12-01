@@ -954,10 +954,13 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .about-how ol { list-style: none; display: grid; gap: 12px; margin-top: 8px; }
 .about-how li { display: flex; gap: 12px; align-items: center; }
 .about-faq { display: grid; gap: 8px; }
-.about-faq details { background: var(--surface); border-radius: var(--r-l); padding: 0 20px; }
-.about-faq summary { cursor: pointer; padding: 16px 0; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-.about-faq summary::after { content: '+'; color: var(--muted); }
-.about-faq details[open] summary::after { content: '−'; }
+.about-faq .faq { background: var(--surface); border-radius: var(--r-l); padding: 0 20px; }
+.about-faq .faq > button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 16px 0; text-align: left; font-weight: 500; }
+.about-faq .faq > button::after { content: '+'; flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); font-size: 18px; line-height: 1; }
+.about-faq .faq-a { display: grid; grid-template-rows: 0fr; }
+.about-faq .faq-a > div { overflow: hidden; }
+.about-faq .faq.open .faq-a { grid-template-rows: 1fr; }
+.about-faq .faq.open > button::after { content: '−'; background: var(--accent); color: var(--on-accent); }
 .about-faq p { padding-bottom: 16px; color: var(--text-2); }
 .about-cta { text-align: center; padding: 32px 20px; background: var(--surface); border-radius: var(--r-l); display: grid; justify-items: center; gap: 8px; }
 .about-cta h2 { margin: 0; }
@@ -969,7 +972,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   radial-gradient(50% 50% at 10% 110%, rgba(148, 116, 252, .3), transparent 70%),
   linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 48px 48px,
   linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 48px 48px, #0b0b10; }
-.ah-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; background: rgba(255, 255, 255, .06); font-size: 13px; font-weight: 500; }
+.ah-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; background: rgba(255, 255, 255, .06); font-size: 13px; font-weight: 500; }
 .ah-badge img { width: 20px; height: 20px; border-radius: 50%; }
 .about-hero h1 { margin-top: 20px; font-size: 40px; line-height: 1.04; letter-spacing: -.02em; }
 .about-hero h1 em { font-style: normal; background: linear-gradient(90deg, #9474fc, #cdbdff); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -978,7 +981,6 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .about-hero .btn:not(.ghost) { box-shadow: 0 8px 28px rgba(148, 116, 252, .45); }
 .about-hero .btn.ghost { background: rgba(255, 255, 255, .06); color: #fff; border: 1px solid rgba(255, 255, 255, .18); }
 .ah-art { position: relative; height: 330px; }
-.ah-logo { position: absolute; top: 4px; right: 8%; width: 64px; height: 64px; border-radius: 20px; transform: rotate(8deg); box-shadow: 0 16px 40px rgba(148, 116, 252, .55); }
 .ah-card { position: absolute; width: 168px; padding: 8px 8px 12px; border-radius: 22px; background: #131319; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 20px 50px rgba(0, 0, 0, .5); display: grid; gap: 2px; }
 .ah-card b { margin-top: 8px; padding-inline: 4px; font-size: 13px; font-weight: 500; }
 .ah-card strong { padding-inline: 4px; font-size: 15px; }
@@ -989,10 +991,6 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .ah-card.c1 { left: 6%; top: 36px; transform: rotate(-6deg); }
 .ah-card.c2 { right: 4%; top: 70px; transform: rotate(5deg); }
 .ah-card.c3 { left: 32%; top: 150px; transform: rotate(-2deg); z-index: 2; }
-.ah-toast { position: absolute; left: 0; bottom: 20px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 10px; border-radius: 18px; background: #f3f3f6; color: #55555f; font-size: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
-.ah-toast > .i { width: 34px; height: 34px; padding: 8px; border-radius: 12px; background: var(--accent); color: #fff; }
-.ah-toast span { display: grid; }
-.ah-toast b { color: #15151a; font-weight: 600; }
 .ah-chip { position: absolute; right: 0; bottom: 24px; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: rgba(19, 19, 25, .9); border: 1px solid rgba(255, 255, 255, .08); font-size: 12px; font-weight: 500; }
 .ah-chip .i { width: 16px; height: 16px; }
 @media (min-width: 900px) {
@@ -1006,9 +1004,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   .ah-card.c2 { right: 2%; top: 56px; }
   .ah-card.c3 { left: 40%; top: 290px; }
   .ah-chip { right: auto; left: 0; top: 8px; bottom: auto; }
-  .ah-logo { right: 8%; top: 0; }
-  .ah-toast { bottom: 10px; }
-}
+    }
 
 @media (max-width: 899px) {
   .ah-card { width: 150px; }
@@ -1017,9 +1013,63 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   .ah-art { height: 310px; }
   .ah-card.c1 { left: 2%; top: 56px; }
   .ah-card.c2 { right: 2%; top: 36px; }
-  .ah-logo { right: 38%; top: 0; width: 56px; height: 56px; }
-}
+  }
 .ah-pic { overflow: hidden; background: #f1f1f4; }
 .ah-pic img { width: 100%; height: 100%; object-fit: cover; }
 .ah-card.c2 .ah-pic img { object-fit: contain; }
 .ah-card.c3 .ah-pic img { object-fit: contain; }
+
+/* ---------- Анимации: только transform и opacity, чтобы телефон не грелся ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+  [data-reveal].in { opacity: 1; transform: none; }
+  [data-reveal] .about-grid > article, [data-reveal] .about-how, [data-reveal] .faq { opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+  [data-reveal].in .about-grid > article, [data-reveal].in .about-how, [data-reveal].in .faq { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 70ms + 100ms); }
+  [data-reveal].in .about-grid.two > .about-how:nth-child(2) { transition-delay: .2s; }
+  .about-faq .faq-a { transition: grid-template-rows .32s var(--ease); }
+  .about-faq .faq > button::after { transition: transform .32s var(--ease), background-color .2s; }
+  .about-faq .faq.open > button::after { transform: rotate(180deg); }
+
+  /* верхний блок «О tapty» */
+  .ah-text > * { animation: rise-soft .6s var(--ease) backwards; }
+  .ah-text > :nth-child(2) { animation-delay: .08s; }
+  .ah-text > :nth-child(3) { animation-delay: .16s; }
+  .ah-text > :nth-child(4) { animation-delay: .24s; }
+  .ah-card { animation: ah-in .8s var(--ease) backwards; }
+  .ah-card.c2 { animation-delay: .12s; }
+  .ah-card.c3 { animation-delay: .24s; }
+  .ah-chip { animation: ah-in .8s var(--ease) .4s backwards; }
+
+  /* лента и главная */
+  .hero, .cats .cat { animation: rise-soft .5s var(--ease) backwards; }
+  .cats .cat:nth-child(2) { animation-delay: .05s; } .cats .cat:nth-child(3) { animation-delay: .1s; }
+  .cats .cat:nth-child(4) { animation-delay: .15s; } .cats .cat:nth-child(5) { animation-delay: .2s; }
+  .grid > .card { animation: rise-soft .45s var(--ease) backwards; }
+  .grid > .card:nth-child(2) { animation-delay: .04s; } .grid > .card:nth-child(3) { animation-delay: .08s; }
+  .grid > .card:nth-child(4) { animation-delay: .12s; } .grid > .card:nth-child(5) { animation-delay: .16s; }
+  .grid > .card:nth-child(6) { animation-delay: .2s; } .grid > .card:nth-child(n+7) { animation-delay: .24s; }
+
+  /* нажатие: быстрая отдача */
+  .btn, .cat, .card-photo, .about-grid article, .menu a, .menu button { transition: transform .15s var(--ease), background-color .2s, box-shadow .2s; }
+  .btn:active, .cat:active, .menu a:active, .menu button:active { transform: scale(.97); }
+  .card:active .card-photo { transform: scale(.98); }
+}
+@keyframes rise-soft { from { opacity: 0; translate: 0 14px; } }
+@keyframes ah-in { from { opacity: 0; translate: 0 36px; } }
+@keyframes ah-float { 50% { translate: 0 -8px; } }
+
+/* только там, где есть мышь и большой экран: подъём при наведении и лёгкое парение карточек */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .about-grid article:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(148, 116, 252, .18); }
+  .about-grid article:hover .ico { transform: scale(1.1) rotate(-4deg); }
+  .about .ico { transition: transform .25s var(--ease); }
+  .btn:hover { transform: translateY(-1px); }
+  .cat:hover { transform: translateY(-2px); }
+  .card-photo img { transition: transform .5s var(--ease); }
+  .card:hover .card-photo img { transform: scale(1.05); }
+}
+@media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ah-card.c1 { animation: ah-in .8s var(--ease) backwards, ah-float 7s ease-in-out .8s infinite; }
+  .ah-card.c2 { animation: ah-in .8s var(--ease) .12s backwards, ah-float 8s ease-in-out 1s infinite reverse; }
+  .ah-card.c3 { animation: ah-in .8s var(--ease) .24s backwards, ah-float 9s ease-in-out 1.2s infinite; }
+}

@@ -2,6 +2,7 @@
 import { lang } from '../i18n.js';
 import { icon } from '../icons.js';
 import { esc } from '../ui.js';
+import { reveal } from '../reveal.js';
 
 const TEXT = {
   ru: {
@@ -12,7 +13,6 @@ const TEXT = {
     post: 'Подать объявление',
     catalog: 'Смотреть объявления',
     shown: [['Куртка зимняя', '24 000 ₸', 'Астана'], ['Смартфон', '180 000 ₸', 'Алматы'], ['Диван угловой', '95 000 ₸', 'Шымкент']],
-    toast: ['Новое объявление', 'в вашем магазине'],
     checked: 'Проверено модерацией',
     missionTitle: 'Наши принципы',
     mission: [
@@ -51,7 +51,6 @@ const TEXT = {
     post: 'Хабарландыру беру',
     catalog: 'Хабарландыруларды көру',
     shown: [['Қысқы күртеше', '24 000 ₸', 'Астана'], ['Смартфон', '180 000 ₸', 'Алматы'], ['Бұрыштық диван', '95 000 ₸', 'Шымкент']],
-    toast: ['Жаңа хабарландыру', 'сіздің дүкеніңізде'],
     checked: 'Модерация тексерген',
     missionTitle: 'Біздің қағидаттар',
     mission: [
@@ -93,31 +92,39 @@ export default function about({ root }) {
       <nav class="crumbs"><a href="/">${esc(x.crumbs[0])}</a><span>/</span><b>${esc(x.crumbs[1])}</b></nav>
       <section class="about-hero">
         <div class="ah-text">
-          <span class="ah-badge"><img src="/img/logo.webp" alt="" width="20" height="20">${esc(x.badge)}</span>
+          <span class="ah-badge">${esc(x.badge)}</span>
           <h1>${esc(x.title[0])}<br><em>${esc(x.title[1])}</em></h1>
           <p>${esc(x.lead)}</p>
           <div class="about-actions"><a class="btn" href="/">${esc(x.catalog)}${icon('next')}</a><a class="btn ghost" href="/new">${esc(x.post)}</a></div>
         </div>
         <div class="ah-art" aria-hidden="true">
-          <img class="ah-logo" src="/img/logo-big.webp" alt="" width="72" height="72">
           ${x.shown.map(([name, price, city], i) => `<div class="ah-card c${i + 1}"><div class="ah-pic"><img src="/img/about-${['jacket', 'phone', 'sofa'][i]}.webp" alt="" loading="lazy"></div><b>${esc(name)}</b><strong>${esc(price)}</strong><small>${icon('pin')}${esc(city)}</small></div>`).join('')}
-          <div class="ah-toast">${icon('chat')}<span><b>${esc(x.toast[0])}</b>${esc(x.toast[1])}</span></div>
           <div class="ah-chip">${icon('shield')}${esc(x.checked)}</div>
         </div>
       </section>
-      <section><h2>${esc(x.missionTitle)}</h2>
-        <div class="about-grid three">${x.mission.map(([h, p], i) => `<article><b class="num">${i + 1}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+      <section data-reveal><h2>${esc(x.missionTitle)}</h2>
+        <div class="about-grid three">${x.mission.map(([h, p], i) => `<article style="--i:${i}"><b class="num">${i + 1}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
       </section>
-      <section><h2>${esc(x.featuresTitle)}</h2>
-        <div class="about-grid">${x.features.map(([ic, h, p]) => `<article><span class="ico">${icon(ic)}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+      <section data-reveal><h2>${esc(x.featuresTitle)}</h2>
+        <div class="about-grid">${x.features.map(([ic, h, p], i) => `<article style="--i:${i}"><span class="ico">${icon(ic)}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
       </section>
-      <section><h2>${esc(x.howTitle)}</h2>
+      <section data-reveal><h2>${esc(x.howTitle)}</h2>
         <div class="about-grid two">${steps(x.buyers)}${steps(x.sellers)}</div>
       </section>
-      <section><h2>${esc(x.faqTitle)}</h2>
-        <div class="about-faq">${x.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+      <section data-reveal><h2>${esc(x.faqTitle)}</h2>
+        <div class="about-faq">${x.faq
+          .map(([q, a], i) => `<div class="faq" style="--i:${i}"><button type="button" aria-expanded="false" aria-controls="faq${i}">${esc(q)}</button><div class="faq-a" id="faq${i}" role="region"><div><p>${esc(a)}</p></div></div></div>`)
+          .join('')}</div>
       </section>
-      <section class="about-cta"><h2>${esc(x.ctaTitle)}</h2><p>${esc(x.ctaText)}</p>
+      <section class="about-cta" data-reveal><h2>${esc(x.ctaTitle)}</h2><p>${esc(x.ctaText)}</p>
         <a class="btn" href="/new">${icon('plus')}${esc(x.post)}</a></section>
     </div>`;
+  root.querySelector('.about-faq').onclick = (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', open);
+    btn.parentElement.classList.toggle('open', open);
+  };
+  reveal(root);
 }
