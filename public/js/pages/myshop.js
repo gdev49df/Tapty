@@ -11,9 +11,12 @@ import { $, cityName, emptyState, errorText, esc, initial, phoneText, toast } fr
 
 const AGREE = ['agreeOffer', 'agreeShop'];
 
-export default async function myShop({ root, alive, back, rerender }) {
-  root.innerHTML = `<div class="page-head"><button class="icon-btn" data-back aria-label="${esc(t('back'))}">${icon('back')}</button><h1>${esc(t('shopMine'))}</h1></div>`;
-  $('[data-back]', root).onclick = back;
+export default async function myShop({ root, alive, back, rerender, embedded = false }) {
+  // внутри кабинета заголовок и стрелка «назад» уже есть
+  root.innerHTML = embedded
+    ? ''
+    : `<div class="page-head"><button class="icon-btn" data-back aria-label="${esc(t('back'))}">${icon('back')}</button><h1>${esc(t('shopMine'))}</h1></div>`;
+  if (!embedded) $('[data-back]', root).onclick = back;
 
   let user;
   let shop;
