@@ -140,6 +140,10 @@ const STATEMENTS = [
   // подписки на магазины: новые объявления подписанных магазинов собираются на странице «Мои подписки»
   `CREATE TABLE IF NOT EXISTS shop_follows (user_id TEXT NOT NULL, shop_id INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, shop_id))`,
   `CREATE INDEX IF NOT EXISTS shop_follows_shop ON shop_follows (shop_id)`,
+  // push-уведомления: устройства пользователя и те, кто выключил их в профиле (по умолчанию включены)
+  `CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, owner TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS push_subs_owner ON push_subs (owner)`,
+  `CREATE TABLE IF NOT EXISTS push_off (user_id TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
 ];
 

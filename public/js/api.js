@@ -30,6 +30,7 @@ export function dropSession() {
 }
 
 export async function signOut() {
+  await import('./push.js').then((m) => m.forgetPush()).catch(() => {});
   await api('/auth/logout', { method: 'POST' }).catch(() => {});
   // Черновик и контакты принадлежат вышедшему человеку.
   store.del('seller');

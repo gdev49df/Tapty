@@ -8,6 +8,7 @@ import * as chat from './chat.js';
 import * as reviews from './reviews.js';
 import * as favorites from './favorites.js';
 import * as follows from './follows.js';
+import * as push from './push.js';
 import * as shops from './shops.js';
 import * as panel from './panel.js';
 import { getSettings, isDown, publicConfig, saveSettings, siteSettings } from './site.js';
@@ -164,6 +165,13 @@ async function api(request, env, ctx, url) {
     }
     if (method === 'DELETE') return shops.deleteShop(env, who);
   }
+  if (method === 'GET' && path === '/push/key') return push.publicKey(env);
+  if (path === '/push') {
+    if (method === 'GET') return push.state(env, who);
+    if (method === 'PUT') return push.subscribe(request, env, who);
+    if (method === 'DELETE') return push.unsubscribe(request, env, who);
+  }
+  if (method === 'PUT' && path === '/push/prefs') return push.setOn(request, env, who);
   if (method === 'GET' && path === '/follows') return follows.listFollows(env, who);
   if ((method === 'PUT' || method === 'DELETE') && (m = /^\/shops\/(\d{1,12})\/follow$/.exec(path))) {
     return follows.setFollow(env, Number(m[1]), method === 'PUT', who);
@@ -288,7 +296,9 @@ export default {
       let m;
       if (path.startsWith('/api/')) {
         await ensureSchema(env);
-        return await api(request, env, ctx, url);
+        const res = await api(request, env, ctx, url);
+        ctx.waitUntil(push.drain());
+        return res;
       }
       if (request.method === 'GET' && (m = /^\/p\/([a-f0-9]{24})(\/t)?$/.exec(path))) {
         await ensureSchema(env);

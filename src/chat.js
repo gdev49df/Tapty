@@ -4,6 +4,7 @@ import { fail, json, limit, now, readJson } from './util.js';
 import { requireUser } from './auth.js';
 import { canReview } from './reviews.js';
 import { photoResponse, storePhoto } from './photos.js';
+import { chatMessage } from './push.js';
 
 const MAX = 1000;
 
@@ -32,6 +33,7 @@ async function add(env, chat, me, { text = '', photo = '', kind = '', amount = 0
   // Своё сообщение, а значит и всё до него, уже прочитано.
   const column = chat.buyer === me ? 'buyer_read' : 'seller_read';
   await env.DB.prepare(`UPDATE chats SET updated_at = ?, ${column} = ? WHERE id = ?`).bind(row.created_at, row.id, chat.id).run();
+  chatMessage(env, chat, me, row);
   return view(row, me);
 }
 

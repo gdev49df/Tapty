@@ -3,6 +3,7 @@
 import { DAY, fail, json, now, readJson } from './util.js';
 import { findRow, own, parsePhotos, publicStatus, removeRow } from './listings.js';
 import { complaints } from './chat.js';
+import { moderation, newAd } from './push.js';
 import { LIMITS } from '../public/js/catalog.js';
 import { BAN_DAYS, ban, isBanned, unban } from './bans.js';
 import { matcher, stopWords } from './site.js';
@@ -208,6 +209,7 @@ export async function listingAction(request, env) {
         ).bind(reason, found.id),
         settled,
       ]);
+      moderation(env, found, false, reason);
     } else {
       // объявления заблокированного возвращаются только вместе с разблокировкой
       if (await isBanned(env, found.owner, found.phone)) continue;
@@ -222,6 +224,8 @@ export async function listingAction(request, env) {
         ).bind(before(found), ...(first ? [t, t + LIMITS.days * DAY] : []), found.id),
         settled,
       ]);
+      if (found.held) moderation(env, found, true);
+      if (first) await newAd(env, found);
     }
     done += 1;
   }

@@ -26,6 +26,7 @@ import seller from './pages/seller.js';
 import shop from './pages/shop.js';
 import { catPage, cityPage } from './pages/landing.js';
 import { store } from './store.js';
+import './push.js';
 import myShop from './pages/myshop.js';
 import { footer } from './footer.js';
 import { promo } from './promo.js';

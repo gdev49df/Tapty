@@ -7,6 +7,7 @@ import { SESSION_DAYS, requireUser } from './auth.js';
 import { rating, sellerReviews } from './reviews.js';
 import { needles, sameProduct, signature } from './same.js';
 import { isBanned } from './bans.js';
+import { newAd } from './push.js';
 import { moderateListing } from './ai.js';
 import { matcher, stopWords } from './site.js';
 
@@ -425,6 +426,7 @@ export async function createListing(request, env, ctx, who) {
     .bind(...keys.map((k) => row[k]))
     .first();
   if (data.photos.length) await attach(env, data.photos, id);
+  if (!check.held) await newAd(env, { id, owner: who.owner, title: data.title });
   ctx.waitUntil(cleanup(env));
   return json({ id, review: check.held }, 201);
 }

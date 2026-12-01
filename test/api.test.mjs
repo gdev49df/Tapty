@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createHash, randomBytes, createHmac, createSign } from 'node:crypto';
+import { createHash, randomBytes, createHmac, createSign, createECDH, createDecipheriv, createPublicKey, verify, hkdfSync } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { localConfigs } from './local.mjs';
 import { privateKeyPem } from './google-key.js';
@@ -52,6 +52,19 @@ const fakeTelegram = createServer((req, res) => {
   });
 }).listen(8798, '127.0.0.1');
 
+// Вместо push-сервиса браузера: запоминает запросы, отвечает заданным кодом.
+const pushed = [];
+let pushStatus = 201;
+const fakePush = createServer((req, res) => {
+  const chunks = [];
+  req.on('data', (d) => chunks.push(d));
+  req.on('end', () => {
+    pushed.push({ url: req.url, headers: req.headers, body: Buffer.concat(chunks) });
+    res.statusCode = pushStatus;
+    res.end();
+  });
+}).listen(8797, '127.0.0.1');
+
 let server;
 async function start(vars = {}) {
   // Проверки входа через Google нужен клиент на каждом перезапуске воркера (его в суите несколько).
@@ -61,6 +74,7 @@ async function start(vars = {}) {
     TELEGRAM_CHAT_ID: '4242',
     TELEGRAM_WEBHOOK_SECRET: 'hook-secret',
     TELEGRAM_API: 'http://127.0.0.1:8798',
+    PUSH_ALLOW: '127.0.0.1:8797',
     ...vars,
   };
   const args = ['dev', ...localConfigs(), '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', state];
@@ -1783,6 +1797,112 @@ try {
     assert.equal((await send('null')).status, 403);
   });
 
+  await test('push: подписка, шифрование, выключатель, отзыв подписки', async () => {
+    // устройство подписчика: свои ключи, как у браузера
+    const device = createECDH('prime256v1');
+    const uaPublic = device.generateKeys();
+    const authSecret = randomBytes(16);
+    const subscription = (name) => ({
+      endpoint: `http://127.0.0.1:8797/${name}`,
+      keys: { p256dh: b64url(uaPublic), auth: b64url(authSecret) },
+    });
+    const pub = (await call('/api/push/key')).data.key;
+    assert.equal(Buffer.from(pub, 'base64url').length, 65);
+    assert.equal((await call('/api/push/key')).data.key, pub, 'ключ не меняется');
+
+    const owner = await signUp('Получатель');
+    const writer = await signUp('Автор');
+    assert.equal((await call('/api/push', { method: 'PUT', body: { subscription: subscription('x') } })).status, 401);
+    for (const bad of [
+      { endpoint: 'https://evil.example/push', keys: subscription('x').keys },
+      { endpoint: 'http://127.0.0.1:9/push', keys: subscription('x').keys },
+      { endpoint: subscription('x').endpoint, keys: { p256dh: 'AAAA', auth: b64url(authSecret) } },
+      { endpoint: subscription('x').endpoint, keys: { p256dh: b64url(uaPublic), auth: 'AAAA' } },
+    ]) {
+      assert.equal((await call('/api/push', { token: owner, method: 'PUT', body: { subscription: bad } })).status, 400);
+    }
+    assert.equal((await call('/api/push', { token: key() })).status, 401);
+    assert.equal((await call('/api/push', { token: owner })).data.on, true, 'по умолчанию включены');
+
+    const item = await create(owner, { title: 'Стол письменный', phone: '77050000002', price: 20000 });
+    const chat = (await call(`/api/listings/${item}/chat`, { token: writer, method: 'POST', body: { text: 'Добрый день' } })).data.chat;
+    const write = (token, text) => call(`/api/chats/${chat}`, { token, method: 'POST', body: { text } });
+    const waitFor = async (n) => {
+      for (let i = 0; i < 40 && pushed.length < n; i++) await new Promise((r) => setTimeout(r, 100));
+    };
+    assert.equal(pushed.length, 0, 'без подписки уведомлять некуда');
+
+    assert.equal((await call('/api/push', { token: owner, method: 'PUT', body: { subscription: subscription('owner') } })).status, 200);
+    assert.equal((await write(writer, 'Ещё продаётся?')).status, 201);
+    await waitFor(1);
+    assert.equal(pushed.length, 1);
+    const got = pushed[0];
+    assert.equal(got.url, '/owner');
+    assert.equal(got.headers['content-encoding'], 'aes128gcm');
+    assert.equal(got.headers.ttl, '86400');
+
+    // расшифровка так, как это делает браузер (RFC 8291)
+    const body = got.body;
+    const salt = body.subarray(0, 16);
+    const idlen = body[20];
+    const asPublic = body.subarray(21, 21 + idlen);
+    const cipher = body.subarray(21 + idlen);
+    assert.equal(idlen, 65);
+    const ikm = Buffer.from(hkdfSync('sha256', device.computeSecret(asPublic), authSecret, Buffer.concat([Buffer.from('WebPush: info\0'), uaPublic, asPublic]), 32));
+    const cek = Buffer.from(hkdfSync('sha256', ikm, salt, 'Content-Encoding: aes128gcm\0', 16));
+    const nonce = Buffer.from(hkdfSync('sha256', ikm, salt, 'Content-Encoding: nonce\0', 12));
+    const decipher = createDecipheriv('aes-128-gcm', cek, nonce);
+    decipher.setAuthTag(cipher.subarray(-16));
+    const plain = Buffer.concat([decipher.update(cipher.subarray(0, -16)), decipher.final()]);
+    assert.equal(plain.at(-1), 2, 'последний байт — разделитель');
+    const payload = JSON.parse(plain.subarray(0, -1).toString());
+    assert.deepEqual(payload, { title: 'Стол письменный', body: 'Ещё продаётся?', url: `/chats/${chat}`, tag: `chat-${chat}` });
+
+    // подпись VAPID проверяется открытым ключом сайта
+    const [, jwt, k] = /^vapid t=([^,]+), k=(.+)$/.exec(got.headers.authorization);
+    assert.equal(k, pub);
+    const [h, c, sig] = jwt.split('.');
+    const raw = Buffer.from(pub, 'base64url');
+    const publicKey = createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: b64url(raw.subarray(1, 33)), y: b64url(raw.subarray(33)) }, format: 'jwk' });
+    assert.equal(verify('sha256', Buffer.from(`${h}.${c}`), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url')), true);
+    const claims = JSON.parse(Buffer.from(c, 'base64url'));
+    assert.equal(claims.aud, 'http://127.0.0.1:8797');
+    assert.ok(claims.exp > Date.now() / 1000);
+
+    // автору собственного сообщения уведомление не приходит
+    assert.equal(pushed.length, 1);
+    // выключатель в профиле
+    assert.equal((await call('/api/push/prefs', { token: owner, method: 'PUT', body: { on: 'нет' } })).status, 400);
+    assert.equal((await call('/api/push/prefs', { token: owner, method: 'PUT', body: { on: false } })).data.on, false);
+    assert.equal((await call('/api/push', { token: owner })).data.on, false);
+    await write(writer, 'Тишина');
+    await new Promise((r) => setTimeout(r, 800));
+    assert.equal(pushed.length, 1, 'выключенному ничего не отправляется');
+    assert.equal((await call('/api/push/prefs', { token: owner, method: 'PUT', body: { on: true } })).data.on, true);
+    await write(writer, 'Снова');
+    await waitFor(2);
+    assert.equal(pushed.length, 2);
+
+    // подписка, которую браузер отозвал (410), удаляется
+    pushStatus = 410;
+    await write(writer, 'Ответьте');
+    await waitFor(3);
+    pushStatus = 201;
+    await new Promise((r) => setTimeout(r, 500));
+    assert.equal(querySql('SELECT COUNT(*) AS n FROM push_subs')[0].n, 0);
+    await write(writer, 'Ещё раз');
+    await new Promise((r) => setTimeout(r, 800));
+    assert.equal(pushed.length, 3);
+
+    // выход: устройство убирает свою подписку
+    await call('/api/push', { token: owner, method: 'PUT', body: { subscription: subscription('again') } });
+    assert.equal(querySql('SELECT COUNT(*) AS n FROM push_subs')[0].n, 1);
+    assert.equal((await call('/api/push', { token: writer, method: 'DELETE', body: { endpoint: subscription('again').endpoint } })).status, 200);
+    assert.equal(querySql('SELECT COUNT(*) AS n FROM push_subs')[0].n, 1, 'чужую подписку не удалить');
+    await call('/api/push', { token: owner, method: 'DELETE', body: { endpoint: subscription('again').endpoint } });
+    assert.equal(querySql('SELECT COUNT(*) AS n FROM push_subs')[0].n, 0);
+  });
+
   await test('переход на https только для настоящих адресов', async () => {
     assert.equal(insecure(new URL('http://tapty.gdev.uk/api/me')), true);
     for (const ok of ['https://tapty.gdev.uk/', 'http://127.0.0.1:8787/', 'http://localhost/', 'http://[::1]:8787/']) {
@@ -1877,5 +1997,6 @@ try {
 } finally {
   await stop();
   fakeTelegram.close();
+  fakePush.close();
   rmSync(state, { recursive: true, force: true });
 }

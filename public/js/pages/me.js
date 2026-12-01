@@ -5,6 +5,7 @@ import { icon } from '../icons.js';
 import { lang, t } from '../i18n.js';
 import { setTheme, themeMode } from '../theme.js';
 import { store } from '../store.js';
+import { disablePush, enablePush, pushStatus } from '../push.js';
 import { $, $$, cityName, cityOptions, dateText, errorText, esc, hiddenWhy, initial, pick, priceText, sheet, toast } from '../ui.js';
 
 export default async function me({ root, alive, rerender }) {
@@ -41,6 +42,7 @@ export default async function me({ root, alive, rerender }) {
           <li><button class="danger" data-security="delete">${icon('trash')}<span>${esc(t('deleteAccount'))}</span><small></small>${icon('next')}</button></li>
         </ul>`;
       drawMenu(user);
+      paintPush();
       $('#ads', root).hidden = false;
       const security = { password: () => passwordSheet(user), code: () => codeSheet(user, rerender), delete: () => deleteSheet(user, rerender) };
       $$('[data-security]', account).forEach((b) => {
@@ -161,6 +163,7 @@ export default async function me({ root, alive, rerender }) {
         row('theme', 'moon', t('themeSite'), t({ auto: 'themeAuto', light: 'themeLight', dark: 'themeDark' }[themeMode()])),
         row('lang', 'globe', t('language'), lang() === 'kk' ? 'Қазақша' : 'Русский'),
         row('city', 'pin', t('city'), city ? cityName(city) : t('allKz')),
+        user && row('push', 'bell', t('notifs')),
         standalone ? '' : row('install', 'download', t('install')),
       ]),
       group(t('support'), [link('https://t.me/ssllxxxas', 'chat', t('supportTg'), '', ' target="_blank" rel="noopener"')]),
@@ -187,7 +190,30 @@ export default async function me({ root, alive, rerender }) {
         }
       }
       if (name === 'install') install();
+      if (name === 'push') togglePush();
     };
+  }
+
+  const pushText = { on: 'notifsOn', off: 'notifsOff', denied: 'notifsDenied', unsupported: 'notifsNone' };
+  async function paintPush() {
+    const small = $('[data-menu="push"] small', root);
+    if (!small) return;
+    const status = await pushStatus();
+    if (alive() && small.isConnected) small.textContent = t(pushText[status]);
+  }
+  async function togglePush() {
+    const status = await pushStatus();
+    if (status === 'denied' || status === 'unsupported') {
+      sheet(`<p>${esc(t(status === 'denied' ? 'notifsDeniedHelp' : 'notifsNoneHelp'))}</p>`, { title: t('notifs') });
+      return;
+    }
+    try {
+      if (status === 'on') await disablePush();
+      else await enablePush();
+    } catch (e) {
+      sheet(`<p>${esc(errorText(e))}</p>`, { title: t('notifs') });
+    }
+    paintPush();
   }
 
   async function install() {
