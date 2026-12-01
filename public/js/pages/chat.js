@@ -378,7 +378,7 @@ export default async function chatPage({ root, params, alive, back, go, rerender
   // Поле растёт вместе с текстом.
   const resize = () => {
     input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight + 2, 140)}px`;
+    input.style.height = `${Math.max(50, Math.min(input.scrollHeight + 2, 140))}px`;
   };
   input.addEventListener('input', resize);
   input.addEventListener('keydown', (e) => {
