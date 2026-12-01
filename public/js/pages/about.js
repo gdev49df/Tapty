@@ -100,9 +100,6 @@ export default function about({ root, onLeave }) {
         <p>${esc(x.sub)}</p>
         <div class="ab-actions"><a class="btn" href="/">${esc(x.catalog)}${icon('next')}</a><a class="btn ghost" href="/new">${esc(x.post)}</a></div>
       </header>
-      <div class="ab-photos" aria-hidden="true" data-reveal>
-        <img src="/img/about-jacket.webp" alt="" loading="lazy"><img src="/img/about-phone.webp" alt="" loading="lazy"><img src="/img/about-sofa.webp" alt="" loading="lazy">
-      </div>
       ${x.parts
         .map(([label, text]) => `<section class="ab-part"><span class="ab-label">${esc(label)}</span><p class="ab-text">${words(text)}</p></section>`)
         .join('')}
