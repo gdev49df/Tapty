@@ -1037,3 +1037,13 @@ body[data-page='chat'] { overflow-x: clip; }
 .chat-top::after, .composer::before, .chat-closed::before { content: ''; position: absolute; left: calc(50% - 50vw); width: 100vw; height: 1px; background: var(--line); pointer-events: none; }
 .chat-top::after { bottom: 0; }
 .composer::before, .chat-closed::before { top: 0; }
+
+/* сообщения появляются мягко, самолётик при отправке улетает и возвращается */
+@keyframes msg-mine { from { opacity: 0; translate: 16px 12px; scale: .92; } }
+@keyframes msg-theirs { from { opacity: 0; translate: -16px 8px; scale: .96; } }
+@keyframes send-fly { 40% { translate: 18px -18px; opacity: 0; } 41% { translate: -18px 18px; opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .msg.new { animation: msg-theirs .32s var(--ease) backwards; transform-origin: left bottom; }
+  .msg.mine.new { animation-name: msg-mine; transform-origin: right bottom; }
+  .composer .btn.fly .i { animation: send-fly .5s var(--ease); }
+}

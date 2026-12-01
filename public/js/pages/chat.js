@@ -115,6 +115,9 @@ export default async function chatPage({ root, params, alive, back, go, rerender
       <button type="button" class="link-btn" data-complain>${esc(t('complain'))}</button>
     </div></div>`;
 
+  // Анимация только у сообщений, которых на экране ещё не было; уже показанные при перерисовке не дёргаются.
+  const shown = new Set();
+  let firstDraw = true;
   function draw() {
     let day = '';
     const lastMine = [...messages].reverse().find((m) => m.mine);
@@ -126,9 +129,12 @@ export default async function chatPage({ root, params, alive, back, go, rerender
         day = date;
         const state = m === lastMine ? `, ${t(m.id <= read ? 'read' : 'sent').toLowerCase()}` : '';
         const warn = risky.has(m.id) ? warnHtml(risky.get(m.id)) : '';
-        return `${divider}<div class="msg${m.mine ? ' mine' : ''}">${bodyHtml(m)}<small>${esc(timeText(m.at) + state)}</small></div>${warn}`;
+        const fresh = !firstDraw && !shown.has(m.id) ? ' new' : '';
+        return `${divider}<div class="msg${m.mine ? ' mine' : ''}${fresh}">${bodyHtml(m)}<small>${esc(timeText(m.at) + state)}</small></div>${warn}`;
       })
       .join('');
+    messages.forEach((m) => shown.add(m.id));
+    firstDraw = false;
     $$('[data-photo]', list).forEach(async (button) => {
       try {
         const url = await picture(button.dataset.photo, '/t');
@@ -410,6 +416,9 @@ export default async function chatPage({ root, params, alive, back, go, rerender
     const button = $('.btn', form);
     if (!text || button.disabled) return input.focus();
     button.disabled = true;
+    button.classList.remove('fly');
+    void button.offsetWidth;
+    button.classList.add('fly');
     try {
       const { message } = await api(`/chats/${id}`, { method: 'POST', body: { text } });
       if (!alive()) return;
