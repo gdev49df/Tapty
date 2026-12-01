@@ -130,7 +130,7 @@ const short = (text, n = 120) => (text.length > n ? `${text.slice(0, n - 1)}…`
 export function chatMessage(env, chat, from, message) {
   const to = chat.buyer === from ? chat.seller : chat.buyer;
   const body = message.photo ? '📷 Фото' : short(message.text || '');
-  queue(env, [to], { title: chat.title, body, url: `/chats/${chat.id}`, tag: `chat-${chat.id}` });
+  queue(env, [to], { title: chat.title, body, url: `/chat/${chat.id}`, tag: `chat-${chat.id}` });
 }
 
 // Новое объявление магазина: уведомление получают его подписчики.

@@ -1856,7 +1856,7 @@ try {
     const plain = Buffer.concat([decipher.update(cipher.subarray(0, -16)), decipher.final()]);
     assert.equal(plain.at(-1), 2, 'последний байт — разделитель');
     const payload = JSON.parse(plain.subarray(0, -1).toString());
-    assert.deepEqual(payload, { title: 'Стол письменный', body: 'Ещё продаётся?', url: `/chats/${chat}`, tag: `chat-${chat}` });
+    assert.deepEqual(payload, { title: 'Стол письменный', body: 'Ещё продаётся?', url: `/chat/${chat}`, tag: `chat-${chat}` });
 
     // подпись VAPID проверяется открытым ключом сайта
     const [, jwt, k] = /^vapid t=([^,]+), k=(.+)$/.exec(got.headers.authorization);
