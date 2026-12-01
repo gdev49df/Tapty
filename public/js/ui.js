@@ -1,7 +1,7 @@
 import { icon } from './icons.js';
 import { lang, label, t } from './i18n.js';
 import { favorites } from './favorites.js';
-import { AREAS, CITIES } from './catalog.js';
+import { AREAS, CATEGORIES, CITIES } from './catalog.js';
 
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -270,3 +270,5 @@ export function feed(root, load, { empty, state = { items: [], next: 0 }, alive 
   else if (state.next !== null) observer.observe(end);
   return () => observer.disconnect();
 }
+
+export const catName = (id) => { const c = CATEGORIES.find((x) => x.id === id); return c ? c[lang()] || c.ru : ''; };

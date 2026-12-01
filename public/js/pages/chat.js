@@ -6,11 +6,12 @@ import { compress } from '../images.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { askDeleteChat } from '../dialogs.js';
+import { inboxFrame, mountList } from '../inbox.js';
 import { reviewForm } from '../reviews.js';
 import { refreshUnread } from '../unread.js';
 import { warnings } from '../safety.js';
 import { openViewer } from '../viewer.js';
-import { $, $$, dateText, emptyState, errorText, esc, money, priceText, priceWords, sheet, timeText, toast } from '../ui.js';
+import { $, $$, catName, dateText, emptyState, errorText, esc, initial, money, priceText, priceWords, sheet, timeText, toast } from '../ui.js';
 
 const EVERY = 4000;
 const AT_ONCE = 4; // столько фото можно отправить за один раз
@@ -46,13 +47,22 @@ export default async function chatPage({ root, params, alive, back, go, rerender
   const { listing } = chat;
   const gone = listing.status === 'gone';
   const subtitle = gone ? t('listingGone') : listing.status === 'active' ? priceText(listing) : t(`st_${listing.status}`);
+  const kind = catName(listing.category);
   const ad = `<span class="my-photo">${listing.photo ? `<img src="/p/${listing.photo}/t" alt="">` : icon('camera')}</span>
-    <span><strong>${esc(listing.title)}</strong><small>${esc(subtitle)}</small></span>`;
+    <span>${kind ? `<small class="chat-kind">${esc(kind)}</small>` : ''}<strong>${esc(listing.title)}</strong><small>${esc(subtitle)}</small></span>${gone ? '' : icon('next')}`;
 
-  root.innerHTML = `
-    <div class="chat">
+  const profile = chat.buying && !gone ? `<a class="btn small ghost" href="/seller/${listing.id}">${esc(t('openProfile'))}</a>` : '';
+  root.innerHTML = inboxFrame(
+    'chat',
+    `<div class="chat inbox-main">
       <div class="chat-top">
-        <div class="chat-head">${head(chat.other)}<button class="icon-btn" data-more aria-label="${esc(t('chatActions'))}">${icon('more')}</button></div>
+        <div class="chat-head">
+          <button class="icon-btn" data-back aria-label="${esc(t('back'))}">${icon('back')}</button>
+          <span class="avatar" aria-hidden="true">${initial(chat.other)}</span>
+          <div class="chat-who"><strong>${esc(chat.other)}</strong><small>${esc(t('byAd'))}</small></div>
+          ${profile}
+          <button class="icon-btn" data-more aria-label="${esc(t('chatActions'))}">${icon('more')}</button>
+        </div>
         ${gone ? `<div class="chat-ad">${ad}</div>` : `<a class="chat-ad" href="/item/${listing.id}">${ad}</a>`}
         <div class="chat-review"></div>
       </div>
@@ -62,16 +72,20 @@ export default async function chatPage({ root, params, alive, back, go, rerender
         <button type="button" class="attach" aria-label="${esc(t('attachPhoto'))}">${icon('camera')}</button>
         <input type="file" accept="image/*" multiple hidden>
         <textarea class="input" rows="1" maxlength="1000" enterkeyhint="send" aria-label="${esc(t('chatInput'))}" placeholder="${esc(t('chatInput'))}"></textarea>
-        <button class="btn" aria-label="${esc(t('sendMessage'))}">${icon('send')}</button>
+        <button class="btn" aria-label="${esc(t('sendMessage'))}">${icon('arrowup')}</button>
       </form>
-    </div>`;
+    </div>`
+  );
+  mountList($('.chat-list', root), { alive, onLeave, active: id });
   $('[data-back]', root).onclick = back;
   const list = $('.messages', root);
   const form = $('.composer', root);
   const input = $('textarea', form);
 
-  const nearEnd = () => innerHeight + scrollY > document.documentElement.scrollHeight - 160;
-  const toEnd = () => scrollTo(0, document.documentElement.scrollHeight);
+  // На компьютере прокручивается сама переписка, на телефоне — вся страница.
+  const wide = () => matchMedia('(min-width: 900px)').matches;
+  const nearEnd = () => (wide() ? list.scrollHeight - list.scrollTop - list.clientHeight < 160 : innerHeight + scrollY > document.documentElement.scrollHeight - 160);
+  const toEnd = () => (wide() ? (list.scrollTop = list.scrollHeight) : scrollTo(0, document.documentElement.scrollHeight));
 
   // Снимки скачиваются с ключом входа и живут в памяти, пока открыт диалог.
   const pictures = new Map();
