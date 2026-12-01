@@ -1797,6 +1797,40 @@ try {
     assert.equal((await send('null')).status, 403);
   });
 
+  await test('статистика по дням и частный профиль', async () => {
+    const seller = await signUp('Статистик', { ip: '198.51.100.80' });
+    const buyer = await signUp('Профильный', { ip: '198.51.100.81' });
+    const mk = await call('/api/listings', { token: seller, method: 'POST', body: listing({ title: 'Велосипед для статистики', phone: '8 (777) 555-01-31' }), headers: { 'cf-connecting-ip': '198.51.100.80' } });
+    assert.equal(mk.status, 201, JSON.stringify(mk.data));
+    const id = mk.data.item?.id ?? mk.data.id;
+    for (const ip of ['198.51.100.71', '198.51.100.72', '198.51.100.73']) {
+      await call(`/api/listings/${id}`, { headers: { 'cf-connecting-ip': ip } });
+    }
+    await call(`/api/listings/${id}/contact`, { method: 'POST', headers: { 'cf-connecting-ip': '198.51.100.71' } });
+    await new Promise((r) => setTimeout(r, 400));
+    assert.equal((await call('/api/stats')).status, 401);
+    const s7 = (await call('/api/stats?days=7', { token: seller })).data;
+    assert.equal(s7.days, 7);
+    assert.equal(s7.series.views.length, 7);
+    assert.ok(s7.total.views >= 3 && s7.total.contacts >= 1);
+    assert.equal(s7.series.views.reduce((a, b) => a + b, 0), s7.total.views);
+    assert.ok(s7.items.some((i) => i.id === id && i.views >= 3));
+    assert.equal((await call('/api/stats?days=90', { token: seller })).data.series.views.length, 90);
+    assert.equal((await call('/api/stats?days=5', { token: seller })).data.days, 30, 'неизвестный срок → 30');
+
+    assert.equal((await call('/api/profile')).status, 401);
+    assert.deepEqual((await call('/api/profile', { token: buyer })).data.profile, { about: '', city: '' });
+    assert.equal((await call('/api/profile', { token: buyer, method: 'PUT', body: { city: 'nowhere', about: '' } })).data.field, 'city');
+    assert.equal((await call('/api/profile', { token: buyer, method: 'PUT', body: { city: '', about: 'я'.repeat(301) } })).data.field, 'about');
+    const ok = await call('/api/profile', { token: buyer, method: 'PUT', body: { city: 'astana', about: 'Продаю   свои вещи' } });
+    assert.deepEqual(ok.data.profile, { about: 'Продаю свои вещи', city: 'astana' });
+    const bobAd = await call('/api/listings', { token: buyer, method: 'POST', body: listing({ title: 'Стол для профиля', phone: '8 (777) 555-01-32' }), headers: { 'cf-connecting-ip': '198.51.100.81' } });
+    const bid = bobAd.data.item?.id ?? bobAd.data.id;
+    const page = (await call(`/api/listings/${bid}/seller`)).data;
+    assert.equal(page.seller.about, 'Продаю свои вещи');
+    assert.equal(page.seller.city, 'astana');
+  });
+
   await test('push: подписка, шифрование, выключатель, отзыв подписки', async () => {
     // устройство подписчика: свои ключи, как у браузера
     const device = createECDH('prime256v1');

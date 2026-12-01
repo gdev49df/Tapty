@@ -101,6 +101,8 @@ const STATEMENTS = [
   )`,
   `CREATE TABLE IF NOT EXISTS favorites (user_id TEXT NOT NULL, listing_id INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, listing_id))`,
   `CREATE INDEX IF NOT EXISTS favorites_listing ON favorites (listing_id)`,
+  // просмотры и открытые номера по дням (день — номер суток по времени Астаны); избранное и чаты считаются по их created_at
+  `CREATE TABLE IF NOT EXISTS listing_daily (listing_id INTEGER NOT NULL, day INTEGER NOT NULL, views INTEGER NOT NULL DEFAULT 0, contacts INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (listing_id, day))`,
   `CREATE TABLE IF NOT EXISTS blocks (blocker TEXT NOT NULL, blocked TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (blocker, blocked))`,
   // Жалоба на собеседника: модератор видит переписку, пока жалоба не разобрана.
   `CREATE TABLE IF NOT EXISTS complaints (
@@ -168,6 +170,8 @@ const COLUMNS = {
     consent_at: 'INTEGER', consent_version: 'TEXT',
     // sub из Google: у вошедших через Google нет пароля, а login — случайная техническая строка
     google_sub: 'TEXT', email: 'TEXT',
+    // частный профиль: город и пара слов о себе, видны на странице продавца
+    about: "TEXT NOT NULL DEFAULT ''", city: "TEXT NOT NULL DEFAULT ''",
   },
   // chat_id — снимок из переписки, shop_id — логотип магазина
   photos: { chat_id: 'INTEGER', shop_id: 'INTEGER' },

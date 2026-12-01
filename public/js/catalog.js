@@ -93,6 +93,7 @@ export const LIMITS = {
   shopNameMax: 40,
   shopAboutMin: 10,
   shopAboutMax: 1000,
+  profileAboutMax: 300,
   addressMax: 100,
   hoursMax: 60,
   priceMax: 100_000_000_000,

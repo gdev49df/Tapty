@@ -8,6 +8,7 @@ import { rating, sellerReviews } from './reviews.js';
 import { needles, sameProduct, signature } from './same.js';
 import { isBanned } from './bans.js';
 import { newAd } from './push.js';
+import { profileOf } from './profile.js';
 import { moderateListing } from './ai.js';
 import { matcher, stopWords } from './site.js';
 
@@ -214,13 +215,14 @@ async function similar(env, row, skip) {
 export async function sellerPage(env, id, { owner }) {
   const row = await findRow(env, id);
   if (row.status === 'hidden') fail(404, 'not_found');
-  const [info, items, reviews, shop] = await Promise.all([
+  const [info, items, reviews, shop, about] = await Promise.all([
     sellerInfo(env, row.owner),
     sellerAds(env, row.owner),
     sellerReviews(env, row.owner, owner),
     shopOf(env, row.owner),
+    profileOf(env, row.owner),
   ]);
-  return json({ seller: { name: row.name, ...info, shop }, items, reviews });
+  return json({ seller: { name: row.name, ...info, shop, about: about?.about || '', city: about?.city || '' }, items, reviews });
 }
 
 export async function sellerAds(env, owner) {
@@ -267,7 +269,7 @@ export async function getListing(env, ctx, id, { owner, ip }) {
   if (!mine) {
     ctx.waitUntil(
       hit(env, `view:${id}:${ip}`, 1, DAY).then(
-        (first) => first && env.DB.prepare('UPDATE listings SET views = views + 1 WHERE id = ?').bind(id).run()
+        (first) => first && Promise.all([env.DB.prepare('UPDATE listings SET views = views + 1 WHERE id = ?').bind(id).run(), daily(env, id, 'views')])
       )
     );
   }
@@ -287,6 +289,7 @@ export async function getContact(env, id, { ip, user, owner }) {
   // для статистики продавца: один человек за сутки считается один раз, сам продавец — не считается
   if (row.owner !== owner && (await hit(env, `opened:${id}:${ip}`, 1, DAY))) {
     await env.DB.prepare('UPDATE listings SET contacts = contacts + 1 WHERE id = ?').bind(id).run();
+    await daily(env, id, 'contacts');
   }
   return json({
     phone: row.phone,
@@ -296,6 +299,59 @@ export async function getContact(env, id, { ip, user, owner }) {
     locked: !user && Boolean(row.whatsapp || row.telegram),
     name: row.name,
   });
+}
+
+// Сутки считаются по Астане (UTC+5): номер суток от начала эпохи.
+const TZ = 5 * 3600;
+export const dayOf = (sec) => Math.floor((sec + TZ) / 86400);
+
+async function daily(env, id, column) {
+  await env.DB.prepare(
+    `INSERT INTO listing_daily (listing_id, day, ${column}) VALUES (?1, ?2, 1)
+     ON CONFLICT (listing_id, day) DO UPDATE SET ${column} = ${column} + 1`
+  )
+    .bind(id, dayOf(now()))
+    .run();
+}
+
+// Статистика продавца за 7, 30 или 90 суток: по дням, итоги, прошлый такой же период и разбивка по объявлениям.
+export async function statsMine(env, { owner }, url) {
+  if (!owner) fail(401, 'no_key');
+  const days = [7, 30, 90].includes(Number(url.searchParams.get('days'))) ? Number(url.searchParams.get('days')) : 30;
+  const today = dayOf(now());
+  const from = today - days + 1;
+  const prev = from - days;
+  const [dailyRows, favRows, chatRows, perAd] = await Promise.all([
+    env.DB.prepare(
+      `SELECT d.day, SUM(d.views) AS views, SUM(d.contacts) AS contacts FROM listing_daily d JOIN listings l ON l.id = d.listing_id
+       WHERE l.owner = ?1 AND d.day >= ?2 GROUP BY d.day`
+    ).bind(owner, prev).all(),
+    env.DB.prepare(
+      `SELECT CAST((f.created_at + ?3) / 86400 AS INTEGER) AS day, COUNT(*) AS n FROM favorites f JOIN listings l ON l.id = f.listing_id
+       WHERE l.owner = ?1 AND f.user_id != l.owner AND f.created_at >= ?2 GROUP BY day`
+    ).bind(owner, prev * 86400 - TZ, TZ).all(),
+    env.DB.prepare(
+      `SELECT CAST((created_at + ?3) / 86400 AS INTEGER) AS day, COUNT(*) AS n FROM chats WHERE seller = ?1 AND created_at >= ?2 GROUP BY day`
+    ).bind(owner, prev * 86400 - TZ, TZ).all(),
+    env.DB.prepare(
+      `SELECT l.id, l.title, SUM(CASE WHEN d.day >= ?3 THEN d.views ELSE 0 END) AS views, SUM(CASE WHEN d.day >= ?3 THEN d.contacts ELSE 0 END) AS contacts,
+              (SELECT COUNT(*) FROM favorites f WHERE f.listing_id = l.id AND f.user_id != l.owner AND f.created_at >= ?2) AS favs
+       FROM listings l LEFT JOIN listing_daily d ON d.listing_id = l.id WHERE l.owner = ?1
+       GROUP BY l.id ORDER BY views DESC, favs DESC LIMIT 50`
+    ).bind(owner, from * 86400 - TZ, from).all(),
+  ]);
+  const by = (rows, key) => new Map(rows.results.map((r) => [r.day, r[key]]));
+  const v = by(dailyRows, 'views'), c = by(dailyRows, 'contacts'), f = by(favRows, 'n'), ch = by(chatRows, 'n');
+  const series = { views: [], favs: [], chats: [], contacts: [] };
+  const sum = { views: 0, favs: 0, chats: 0, contacts: 0 }, before = { views: 0, favs: 0, chats: 0, contacts: 0 };
+  for (let d = prev; d <= today; d++) {
+    const row = { views: v.get(d) || 0, favs: f.get(d) || 0, chats: ch.get(d) || 0, contacts: c.get(d) || 0 };
+    for (const k of Object.keys(row)) {
+      if (d >= from) { series[k].push(row[k]); sum[k] += row[k]; } else before[k] += row[k];
+    }
+  }
+  const since = await env.DB.prepare('SELECT MIN(day) AS day FROM listing_daily').first();
+  return json({ days, from: from * 86400 - TZ, series, total: sum, before, first: since?.day != null ? since.day * 86400 - TZ : null, items: perAd.results });
 }
 
 // Свои объявления со статистикой: сколько человек добавили в избранное и открыли номер.

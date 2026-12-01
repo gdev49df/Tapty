@@ -7,6 +7,7 @@ import { SESSION_DAYS, changePassword, deleteAccount, googleAuth, recover, regis
 import * as chat from './chat.js';
 import * as reviews from './reviews.js';
 import * as favorites from './favorites.js';
+import * as profile from './profile.js';
 import * as follows from './follows.js';
 import * as push from './push.js';
 import * as shops from './shops.js';
@@ -179,6 +180,11 @@ async function api(request, env, ctx, url) {
   if (method === 'GET' && (m = /^\/shops\/([^/]{1,100})$/.exec(path))) return shops.shopPage(env, decode(m[1]), who);
   if (method === 'POST' && (m = /^\/shops\/(\d{1,12})\/contact$/.exec(path))) return shops.shopContact(env, Number(m[1]), who);
   if (method === 'GET' && path === '/mine') return listings.listMine(env, who);
+  if (path === '/profile') {
+    if (method === 'GET') return profile.getProfile(env, who);
+    if (method === 'PUT') return profile.putProfile(request, env, who);
+  }
+  if (method === 'GET' && path === '/stats') return listings.statsMine(env, who, url);
   if (method === 'GET' && (m = /^\/mine\/(\d{1,12})$/.exec(path))) return listings.getMine(env, Number(m[1]), who);
   if (method === 'POST' && path === '/photos') {
     await requireUser(env, who);

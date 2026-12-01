@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { icon } from '../icons.js';
 import { adsCount, reviewsCount, t } from '../i18n.js';
 import { reviewForm } from '../reviews.js';
-import { $, cardHtml, dateText, emptyState, errorText, esc, initial, ratingText, sinceText, skeleton, stars, verifiedBadge } from '../ui.js';
+import { $, cardHtml, cityName, dateText, emptyState, errorText, esc, initial, ratingText, sinceText, skeleton, stars, verifiedBadge } from '../ui.js';
 
 export default async function seller({ root, params, alive, back, rerender }) {
   const id = Number(params[0]);
@@ -31,7 +31,7 @@ export default async function seller({ root, params, alive, back, rerender }) {
   box.innerHTML = `
     <section class="seller-card">
       <span class="avatar" aria-hidden="true">${initial(info.name)}</span>
-      <div><h2>${esc(info.name)}</h2><p>${esc(sinceText(info.since))}</p><p>${esc(adsCount(info.count))}</p></div>
+      <div><h2>${esc(info.name)}</h2><p>${esc(sinceText(info.since))}</p><p>${esc(adsCount(info.count))}</p>${info.city ? `<p>${esc(cityName(info.city))}</p>` : ''}${info.about ? `<p class="seller-about">${esc(info.about)}</p>` : ''}</div>
       ${info.verified ? verifiedBadge() : ''}
       ${info.shop ? `<a class="btn ghost wide" href="/shop/${info.shop.id}">${icon('store')}${esc(t('shopGo'))}: ${esc(info.shop.name)}</a>` : ''}
       ${
