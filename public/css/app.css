@@ -985,18 +985,18 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 /* ---------- «О tapty» ---------- */
 .ab { max-width: 1100px; margin: 0 auto; padding: 16px 0 24px; }
 .ab-label { display: block; margin-bottom: 20px; color: var(--muted); font-size: 14px; font-weight: 500; }
-.ab-hero { position: relative; padding: 72px 0 56px; }
+.ab-hero { position: relative; padding: 40px 0 24px; }
 .ab-hero::before { content: ''; position: absolute; inset: 0 auto auto -10%; width: 60%; height: 100%; background: radial-gradient(closest-side, rgba(148, 116, 252, .22), transparent); pointer-events: none; }
 .ab-hero > * { position: relative; }
 .ab-hero h1 { font-size: 44px; line-height: 1.04; letter-spacing: -.025em; }
 .ab-hero h1 em { font-style: normal; color: var(--accent); }
 .ab-hero p { margin-top: 20px; font-size: 18px; color: var(--muted); }
 .ab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
-.ab-part { padding: 96px 0 24px; }
+.ab-part { padding: 40px 0 0; }
 .ab-text { font-size: 28px; line-height: 1.32; letter-spacing: -.012em; font-weight: 600; }
 .ab-text .w { color: color-mix(in srgb, var(--text) 26%, transparent); transition: color .35s ease; }
 .ab-text .w.on { color: var(--text); }
-.ab-faq { padding-top: 96px; }
+.ab-faq { padding-top: 56px; }
 .ab-faq h2 { font-size: 28px; margin-bottom: 16px; }
 .ab-faq .faq { border-top: 1px solid var(--line); }
 .ab-faq .faq:last-child { border-bottom: 1px solid var(--line); }
@@ -1007,16 +1007,16 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .ab-faq .faq.open .faq-a { grid-template-rows: 1fr; }
 .ab-faq .faq.open > button::after { content: '−'; background: var(--accent); color: var(--on-accent); }
 .ab-faq p { padding: 0 48px 22px 0; color: var(--text-2); line-height: 1.6; }
-.ab-cta { padding: 120px 0 64px; text-align: center; display: grid; justify-items: center; gap: 12px; }
+.ab-cta { padding: 64px 0 32px; text-align: center; display: grid; justify-items: center; gap: 12px; }
 .ab-cta h2 { font-size: 40px; letter-spacing: -.02em; }
 .ab-cta p { color: var(--muted); margin-bottom: 12px; }
 @media (min-width: 900px) {
-  .ab-hero { padding: 120px 0 80px; }
+  .ab-hero { padding: 72px 0 32px; }
   .ab-hero h1 { font-size: 80px; }
   .ab-hero p { font-size: 22px; }
-  .ab-part { padding-top: 160px; }
+  .ab-part { padding-top: 64px; }
   .ab-text { font-size: 48px; }
-  .ab-faq { padding-top: 160px; }
+  .ab-faq { padding-top: 88px; }
   .ab-faq .faq > button { font-size: 20px; }
   .ab-cta h2 { font-size: 64px; }
 }
