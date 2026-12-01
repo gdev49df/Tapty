@@ -1,4 +1,4 @@
-// «О tapty»: коротко о сервисе, принципах, возможностях и частых вопросах.
+// «О tapty»: короткий заголовок, текст, который слово за словом светлеет при прокрутке, и вопросы без лишних плашек.
 import { lang } from '../i18n.js';
 import { icon } from '../icons.js';
 import { esc } from '../ui.js';
@@ -7,30 +7,16 @@ import { reveal } from '../reveal.js';
 const TEXT = {
   ru: {
     crumbs: ['Главная', 'О tapty'],
-    badge: 'О tapty',
+    label: 'О tapty',
     title: ['Находите нужное,', 'продавайте ненужное'],
-    lead: 'tapty — площадка бесплатных объявлений Казахстана, где частные продавцы и небольшие магазины встречают своих покупателей. Без лишних шагов, с модерацией и прямой связью.',
+    sub: 'Бесплатные объявления Казахстана',
     post: 'Подать объявление',
     catalog: 'Смотреть объявления',
-    shown: [['Куртка зимняя', '24 000 ₸', 'Астана'], ['Смартфон', '180 000 ₸', 'Алматы'], ['Диван угловой', '95 000 ₸', 'Шымкент']],
-    missionTitle: 'Наши принципы',
-    mission: [
-      ['Честность', 'Объявления проверяет модерация, а жалобы на обман рассматриваются быстро.'],
-      ['Простота', 'Объявление занимает пару минут: фото, цена и описание. Без лишних шагов.'],
-      ['Рядом с вами', 'Выберите город и смотрите то, что продают поблизости.'],
+    parts: [
+      ['О сервисе', 'tapty — площадка объявлений, где частные продавцы и небольшие магазины встречают своих покупателей. Мы убрали всё лишнее: нашли вещь, написали продавцу, договорились о встрече. Без посредников и без сложных шагов.'],
+      ['Как это работает', 'Покупателю достаточно найти товар, посмотреть фотографии и написать продавцу в чат. Продавцу — добавить фото, цену и описание, дождаться проверки и отвечать на сообщения. У магазинов есть своя витрина, а подписчики видят новые объявления в одном месте.'],
+      ['Принципы', 'Мы за честность: объявления проверяет модерация, а жалобы рассматриваются. Мы за простоту: объявление создаётся за пару минут. Мы за близость: выберите свой город и смотрите то, что продают рядом с вами.'],
     ],
-    featuresTitle: 'Что есть на сайте',
-    features: [
-      ['shield', 'Модерация', 'Новые объявления проверяются, прежде чем попасть в каталог.'],
-      ['pin', 'Ваш город', 'Фильтр по городу и району, чтобы видеть только близкие предложения.'],
-      ['heart', 'Избранное', 'Сохраняйте понравившееся и возвращайтесь к нему позже.'],
-      ['store', 'Магазины', 'Продавцы открывают витрину со всеми своими объявлениями.'],
-      ['pushpin', 'Подписки', 'Подпишитесь на магазин и следите за его новыми объявлениями.'],
-      ['chat', 'Чат с продавцом', 'Пишите прямо на сайте, без обмена личными данными.'],
-    ],
-    howTitle: 'Как это работает',
-    buyers: ['Покупателю', ['Найдите товар через поиск или категории', 'Откройте объявление и посмотрите фото', 'Напишите продавцу в чат', 'Договоритесь о встрече и проверьте товар']],
-    sellers: ['Продавцу', ['Создайте аккаунт', 'Добавьте фото, цену и описание', 'Дождитесь проверки модератора', 'Отвечайте покупателям в чате']],
     faqTitle: 'Частые вопросы',
     faq: [
       ['Что такое tapty?', 'Это площадка объявлений: здесь люди и магазины размещают товары и услуги, а покупатели находят их и связываются напрямую.'],
@@ -44,30 +30,16 @@ const TEXT = {
   },
   kk: {
     crumbs: ['Басты бет', 'tapty туралы'],
-    badge: 'tapty туралы',
+    label: 'tapty туралы',
     title: ['Қажеттіні табыңыз,', 'қажетсізді сатыңыз'],
-    lead: 'tapty — Қазақстанның тегін хабарландырулары. Телефоннан киімге, пәтерден қызметке дейін үйіңіздің қасында сатып алыңыз және сатыңыз.',
+    sub: 'Қазақстанның тегін хабарландырулары',
     post: 'Хабарландыру беру',
     catalog: 'Хабарландыруларды көру',
-    shown: [['Қысқы күртеше', '24 000 ₸', 'Астана'], ['Смартфон', '180 000 ₸', 'Алматы'], ['Бұрыштық диван', '95 000 ₸', 'Шымкент']],
-    missionTitle: 'Біздің қағидаттар',
-    mission: [
-      ['Адалдық', 'Хабарландыруларды модерация тексереді, алаяқтыққа шағымдар тез қаралады.'],
-      ['Қарапайымдылық', 'Хабарландыру бір-екі минутта беріледі: сурет, баға және сипаттама.'],
-      ['Қасыңызда', 'Қаланы таңдап, жақын жерде сатылатынды көріңіз.'],
+    parts: [
+      ['Қызмет туралы', 'tapty — жеке сатушылар мен шағын дүкендер сатып алушыларымен кездесетін хабарландыру алаңы. Біз артық нәрсенің бәрін алып тастадық: затты таптыңыз, сатушыға жаздыңыз, кездесуге келістіңіз. Делдалсыз және күрделі қадамсыз.'],
+      ['Қалай жұмыс істейді', 'Сатып алушыға тауарды тауып, суреттерін көріп, сатушыға чатта жазу жеткілікті. Сатушыға — сурет, баға және сипаттама қосып, тексеруді күтіп, хабарламаларға жауап беру. Дүкендердің өз витринасы бар, ал жазылушылар жаңа хабарландыруларды бір жерден көреді.'],
+      ['Қағидаттар', 'Біз адалдық үшін: хабарландыруларды модерация тексереді, шағымдар қаралады. Біз қарапайымдылық үшін: хабарландыру бір-екі минутта жасалады. Біз жақындық үшін: қаланы таңдап, қасыңызда сатылатынды көріңіз.'],
     ],
-    featuresTitle: 'Сайтта не бар',
-    features: [
-      ['shield', 'Модерация', 'Жаңа хабарландырулар каталогқа шықпай тұрып тексеріледі.'],
-      ['pin', 'Сіздің қалаңыз', 'Қала мен аудан бойынша сүзгі.'],
-      ['heart', 'Таңдаулылар', 'Ұнағанды сақтап, кейін қайта оралыңыз.'],
-      ['store', 'Дүкендер', 'Сатушылар барлық хабарландыруларымен витрина ашады.'],
-      ['pushpin', 'Жазылымдар', 'Дүкенге жазылып, оның жаңа хабарландыруларын қадағалаңыз.'],
-      ['chat', 'Сатушымен чат', 'Сайттың өзінде жазыңыз.'],
-    ],
-    howTitle: 'Қалай жұмыс істейді',
-    buyers: ['Сатып алушыға', ['Іздеу немесе санаттар арқылы тауарды табыңыз', 'Хабарландыруды ашып, суреттерді қараңыз', 'Сатушыға чатта жазыңыз', 'Кездесуге келісіп, тауарды тексеріңіз']],
-    sellers: ['Сатушыға', ['Аккаунт ашыңыз', 'Сурет, баға және сипаттама қосыңыз', 'Модератор тексеруін күтіңіз', 'Сатып алушыларға чатта жауап беріңіз']],
     faqTitle: 'Жиі қойылатын сұрақтар',
     faq: [
       ['tapty деген не?', 'Бұл хабарландыру алаңы: адамдар мен дүкендер тауар мен қызмет орналастырады, сатып алушылар тікелей байланысады.'],
@@ -81,42 +53,71 @@ const TEXT = {
   },
 };
 
-export default function about({ root }) {
+// Слова светлеют, когда поднимаются выше отметки на экране. Считаем только то, что изменилось.
+function wordsOnScroll(root, onLeave) {
+  const blocks = [...root.querySelectorAll('.ab-text')].map((el) => ({ words: [...el.querySelectorAll('.w')], tops: [], lit: 0 }));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    blocks.forEach((b) => b.words.forEach((w) => w.classList.add('on')));
+    return;
+  }
+  const measure = () => {
+    const y = scrollY;
+    for (const b of blocks) b.tops = b.words.map((w) => w.getBoundingClientRect().top + y);
+    update();
+  };
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const line = scrollY + innerHeight * 0.68;
+    for (const b of blocks) {
+      let n = b.lit;
+      while (n < b.tops.length && b.tops[n] < line) b.words[n++].classList.add('on');
+      while (n > 0 && b.tops[n - 1] >= line) b.words[--n].classList.remove('on');
+      b.lit = n;
+    }
+  };
+  const tick = () => (frame ||= requestAnimationFrame(update));
+  addEventListener('scroll', tick, { passive: true });
+  addEventListener('resize', measure);
+  document.fonts?.ready.then(measure);
+  measure();
+  onLeave?.(() => {
+    removeEventListener('scroll', tick);
+    removeEventListener('resize', measure);
+    cancelAnimationFrame(frame);
+  });
+}
+
+export default function about({ root, onLeave }) {
   const x = TEXT[lang()];
-  const steps = ([title, list]) =>
-    `<div class="about-how"><h3>${esc(title)}</h3><ol>${list.map((s, i) => `<li><b>${i + 1}</b><span>${esc(s)}</span></li>`).join('')}</ol></div>`;
+  const words = (s) => s.split(' ').map((w) => `<span class="w">${esc(w)}</span>`).join(' ');
   root.innerHTML = `
-    <div class="about">
+    <div class="ab">
       <nav class="crumbs"><a href="/">${esc(x.crumbs[0])}</a><span>/</span><b>${esc(x.crumbs[1])}</b></nav>
-      <section class="about-hero">
-        <div class="ah-text">
-          <span class="ah-badge">${esc(x.badge)}</span>
-          <h1>${esc(x.title[0])}<br><em>${esc(x.title[1])}</em></h1>
-          <p>${esc(x.lead)}</p>
-          <div class="about-actions"><a class="btn" href="/">${esc(x.catalog)}${icon('next')}</a><a class="btn ghost" href="/new">${esc(x.post)}</a></div>
-        </div>
-        <div class="ah-art" aria-hidden="true">
-          ${x.shown.map(([name, price, city], i) => `<div class="ah-card c${i + 1}"><div class="ah-pic"><img src="/img/about-${['jacket', 'phone', 'sofa'][i]}.webp" alt="" loading="lazy"></div><b>${esc(name)}</b><strong>${esc(price)}</strong><small>${icon('pin')}${esc(city)}</small></div>`).join('')}
-        </div>
+      <header class="ab-hero">
+        <span class="ab-label">${esc(x.label)}</span>
+        <h1>${esc(x.title[0])}<br><em>${esc(x.title[1])}</em></h1>
+        <p>${esc(x.sub)}</p>
+        <div class="ab-actions"><a class="btn" href="/">${esc(x.catalog)}${icon('next')}</a><a class="btn ghost" href="/new">${esc(x.post)}</a></div>
+      </header>
+      <div class="ab-photos" aria-hidden="true" data-reveal>
+        <img src="/img/about-jacket.webp" alt="" loading="lazy"><img src="/img/about-phone.webp" alt="" loading="lazy"><img src="/img/about-sofa.webp" alt="" loading="lazy">
+      </div>
+      ${x.parts
+        .map(([label, text]) => `<section class="ab-part"><span class="ab-label">${esc(label)}</span><p class="ab-text">${words(text)}</p></section>`)
+        .join('')}
+      <section class="ab-faq" data-reveal>
+        <h2>${esc(x.faqTitle)}</h2>
+        ${x.faq
+          .map(([q, a], i) => `<div class="faq"><button type="button" aria-expanded="false" aria-controls="faq${i}">${esc(q)}</button><div class="faq-a" id="faq${i}" role="region"><div><p>${esc(a)}</p></div></div></div>`)
+          .join('')}
       </section>
-      <section data-reveal><h2>${esc(x.missionTitle)}</h2>
-        <div class="about-grid three">${x.mission.map(([h, p], i) => `<article style="--i:${i}"><b class="num">${i + 1}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
+      <section class="ab-cta" data-reveal>
+        <h2>${esc(x.ctaTitle)}</h2><p>${esc(x.ctaText)}</p>
+        <a class="btn" href="/new">${icon('plus')}${esc(x.post)}</a>
       </section>
-      <section data-reveal><h2>${esc(x.featuresTitle)}</h2>
-        <div class="about-grid">${x.features.map(([ic, h, p], i) => `<article style="--i:${i}"><span class="ico">${icon(ic)}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}</div>
-      </section>
-      <section data-reveal><h2>${esc(x.howTitle)}</h2>
-        <div class="about-grid two">${steps(x.buyers)}${steps(x.sellers)}</div>
-      </section>
-      <section data-reveal><h2>${esc(x.faqTitle)}</h2>
-        <div class="about-faq">${x.faq
-          .map(([q, a], i) => `<div class="faq" style="--i:${i}"><button type="button" aria-expanded="false" aria-controls="faq${i}">${esc(q)}</button><div class="faq-a" id="faq${i}" role="region"><div><p>${esc(a)}</p></div></div></div>`)
-          .join('')}</div>
-      </section>
-      <section class="about-cta" data-reveal><h2>${esc(x.ctaTitle)}</h2><p>${esc(x.ctaText)}</p>
-        <a class="btn" href="/new">${icon('plus')}${esc(x.post)}</a></section>
     </div>`;
-  root.querySelector('.about-faq').onclick = (e) => {
+  root.querySelector('.ab-faq').onclick = (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
     const open = btn.getAttribute('aria-expanded') !== 'true';
@@ -124,4 +125,5 @@ export default function about({ root }) {
     btn.parentElement.classList.toggle('open', open);
   };
   reveal(root);
+  wordsOnScroll(root, onLeave);
 }

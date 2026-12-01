@@ -941,99 +941,19 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .cat { hyphens: none; word-break: normal; overflow-wrap: normal; }
 .hero-cta { white-space: nowrap; }
 
-.about { display: grid; gap: 48px; max-width: 1232px; margin: 0 auto; padding: 16px 0 24px; }
-.about h2 { font-size: 22px; margin-bottom: 16px; }
-.about h3 { font-size: 16px; }
-.about-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-.about-grid { display: grid; gap: 12px; }
 @media (min-width: 700px) { .about-grid { grid-template-columns: repeat(3, 1fr); } .about-grid.two { grid-template-columns: repeat(2, 1fr); } }
-.about-grid article, .about-how { display: grid; align-content: start; gap: 6px; padding: 20px; background: var(--surface); border-radius: var(--r-l); }
-.about-grid p { color: var(--muted); font-size: 14px; }
-.about .num, .about-how b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 14px; }
-.about .ico { width: 36px; height: 36px; border-radius: 14px; background: var(--surface-2); display: grid; place-items: center; color: var(--accent-ink); }
-.about-how ol { list-style: none; display: grid; gap: 12px; margin-top: 8px; }
-.about-how li { display: flex; gap: 12px; align-items: center; }
-.about-faq { display: grid; gap: 8px; }
-.about-faq .faq { background: var(--surface); border-radius: var(--r-l); padding: 0 20px; }
-.about-faq .faq > button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 16px 0; text-align: left; font-weight: 500; }
-.about-faq .faq > button::after { content: '+'; flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); font-size: 18px; line-height: 1; }
-.about-faq .faq-a { display: grid; grid-template-rows: 0fr; }
-.about-faq .faq-a > div { overflow: hidden; }
-.about-faq .faq.open .faq-a { grid-template-rows: 1fr; }
-.about-faq .faq.open > button::after { content: '−'; background: var(--accent); color: var(--on-accent); }
-.about-faq p { padding-bottom: 16px; color: var(--text-2); }
-.about-cta { text-align: center; padding: 32px 20px; background: var(--surface); border-radius: var(--r-l); display: grid; justify-items: center; gap: 8px; }
-.about-cta h2 { margin: 0; }
-.about-cta p { color: var(--muted); margin-bottom: 8px; }
 
-/* верхний блок «О tapty» */
-.about-hero { position: relative; display: grid; gap: 24px; overflow: hidden; padding: 32px 24px 0; border-radius: 32px; color: var(--text); background:
   radial-gradient(60% 70% at 85% 20%, rgba(148, 116, 252, .5), transparent 70%),
   radial-gradient(50% 50% at 10% 110%, rgba(148, 116, 252, .3), transparent 70%),
   linear-gradient(rgba(128, 128, 140, .09) 1px, transparent 1px) 0 0 / 48px 48px,
   linear-gradient(90deg, rgba(128, 128, 140, .09) 1px, transparent 1px) 0 0 / 48px 48px, var(--surface); }
-.ah-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); font-size: 13px; font-weight: 500; }
-.ah-badge img { width: 20px; height: 20px; border-radius: 50%; }
-.about-hero h1 { margin-top: 20px; font-size: 40px; line-height: 1.04; letter-spacing: -.02em; }
-.about-hero h1 em { font-style: normal; background: linear-gradient(90deg, #9474fc, #7a55ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.about-hero .ah-text > p { margin-top: 20px; max-width: 46ch; font-size: 16px; line-height: 1.6; color: var(--text-2); }
-.about-hero .about-actions { margin-top: 28px; }
-.about-hero .btn:not(.ghost) { box-shadow: 0 8px 28px rgba(148, 116, 252, .45); }
-.about-hero .btn.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
-.ah-art { position: relative; height: 330px; }
-.ah-card { position: absolute; width: 168px; padding: 8px 8px 12px; border-radius: 22px; background: var(--bg); color: var(--text); border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0, 0, 0, .3); display: grid; gap: 2px; }
-.ah-card b { margin-top: 8px; padding-inline: 4px; font-size: 13px; font-weight: 500; }
-.ah-card strong { padding-inline: 4px; font-size: 15px; }
-.ah-card small { padding-inline: 4px; display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
-.ah-card small .i { width: 12px; height: 12px; }
-.ah-pic { height: 104px; border-radius: 16px; background: #e8e8ee; color: #55555f; display: grid; place-items: center; }
-.ah-pic .i { width: 48px; height: 48px; }
-.ah-card.c1 { left: 6%; top: 36px; transform: rotate(-6deg); }
-.ah-card.c2 { right: 4%; top: 70px; transform: rotate(5deg); }
-.ah-card.c3 { left: 32%; top: 150px; transform: rotate(-2deg); z-index: 2; }
-@media (min-width: 900px) {
-  .about-hero { grid-template-columns: 1fr 1fr; align-items: center; padding: 64px 64px; gap: 0; }
-  .about-hero h1 { font-size: 64px; }
-  .ah-art { height: 460px; }
-  .ah-card { width: 184px; }
-  .ah-pic { height: 120px; }
-  .ah-art { height: 520px; }
-  .ah-card.c1 { left: 2%; top: 64px; }
-  .ah-card.c2 { right: 2%; top: 56px; }
-  .ah-card.c3 { left: 40%; top: 290px; }
-      }
 
-@media (max-width: 899px) {
-  .ah-card { width: 150px; }
-  .ah-pic { height: 96px; }
-  .ah-card.c3,   .ah-art { height: 310px; }
-  .ah-card.c1 { left: 2%; top: 56px; }
-  .ah-card.c2 { right: 2%; top: 36px; }
-  }
-.ah-pic { overflow: hidden; background: #f1f1f4; }
-.ah-pic img { width: 100%; height: 100%; object-fit: cover; }
-.ah-card.c2 .ah-pic img { object-fit: contain; }
-.ah-card.c3 .ah-pic img { object-fit: contain; }
 
 /* ---------- Анимации: только transform и opacity, чтобы телефон не грелся ---------- */
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
   [data-reveal].in { opacity: 1; transform: none; }
-  [data-reveal] .about-grid > article, [data-reveal] .about-how, [data-reveal] .faq { opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
-  [data-reveal].in .about-grid > article, [data-reveal].in .about-how, [data-reveal].in .faq { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 70ms + 100ms); }
-  [data-reveal].in .about-grid.two > .about-how:nth-child(2) { transition-delay: .2s; }
-  .about-faq .faq-a { transition: grid-template-rows .32s var(--ease); }
-  .about-faq .faq > button::after { transition: transform .32s var(--ease), background-color .2s; }
-  .about-faq .faq.open > button::after { transform: rotate(180deg); }
 
-  /* верхний блок «О tapty» */
-  .ah-text > * { animation: rise-soft .6s var(--ease) backwards; }
-  .ah-text > :nth-child(2) { animation-delay: .08s; }
-  .ah-text > :nth-child(3) { animation-delay: .16s; }
-  .ah-text > :nth-child(4) { animation-delay: .24s; }
-  .ah-card { animation: ah-in .8s var(--ease) backwards; }
-  .ah-card.c2 { animation-delay: .12s; }
-  .ah-card.c3 { animation-delay: .24s; }
   
   /* лента и главная */
   .hero, .cats .cat { animation: rise-soft .5s var(--ease) backwards; }
@@ -1055,25 +975,65 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 
 /* только там, где есть мышь и большой экран: подъём при наведении и лёгкое парение карточек */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .about-grid article:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(148, 116, 252, .18); }
-  .about-grid article:hover .ico { transform: scale(1.1) rotate(-4deg); }
-  .about .ico { transition: transform .25s var(--ease); }
   .btn:hover { transform: translateY(-1px); }
   .cat:hover { transform: translateY(-2px); }
   .card-photo img { transition: transform .5s var(--ease); }
   .card:hover .card-photo img { transform: scale(1.05); }
 }
-@media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .ah-card.c1 { animation: ah-in .8s var(--ease) backwards, ah-float 7s ease-in-out .8s infinite; }
-  .ah-card.c2 { animation: ah-in .8s var(--ease) .12s backwards, ah-float 8s ease-in-out 1s infinite reverse; }
-  .ah-card.c3 { animation: ah-in .8s var(--ease) .24s backwards, ah-float 9s ease-in-out 1.2s infinite; }
-}
-@media (min-width: 1100px) {
-  .ah-art { height: 560px; }
-  .ah-card { width: 232px; }
-  .ah-pic { height: 156px; }
-  .ah-card.c1 { left: 4%; top: 70px; }
-  .ah-card.c2 { right: 4%; top: 60px; }
-  .ah-card.c3 { left: 38%; top: 310px; }
-}
 :root[data-theme='dark'] .about-hero h1 em { background-image: linear-gradient(90deg, #9474fc, #cdbdff); }
+
+/* ---------- «О tapty» ---------- */
+.ab { max-width: 1100px; margin: 0 auto; padding: 16px 0 24px; }
+.ab-label { display: block; margin-bottom: 20px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.ab-hero { position: relative; padding: 72px 0 56px; }
+.ab-hero::before { content: ''; position: absolute; inset: 0 auto auto -10%; width: 60%; height: 100%; background: radial-gradient(closest-side, rgba(148, 116, 252, .22), transparent); pointer-events: none; }
+.ab-hero > * { position: relative; }
+.ab-hero h1 { font-size: 44px; line-height: 1.04; letter-spacing: -.025em; }
+.ab-hero h1 em { font-style: normal; color: var(--accent); }
+.ab-hero p { margin-top: 20px; font-size: 18px; color: var(--muted); }
+.ab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.ab-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; padding-bottom: 24px; }
+.ab-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 28px; background: #f1f1f4; }
+.ab-photos img:nth-child(2) { aspect-ratio: 3 / 4; object-fit: contain; }
+.ab-photos img:nth-child(3) { object-fit: contain; }
+.ab-part { padding: 96px 0 24px; }
+.ab-text { font-size: 28px; line-height: 1.32; letter-spacing: -.012em; font-weight: 600; }
+.ab-text .w { color: color-mix(in srgb, var(--text) 26%, transparent); transition: color .35s ease; }
+.ab-text .w.on { color: var(--text); }
+.ab-faq { padding-top: 96px; }
+.ab-faq h2 { font-size: 28px; margin-bottom: 16px; }
+.ab-faq .faq { border-top: 1px solid var(--line); }
+.ab-faq .faq:last-child { border-bottom: 1px solid var(--line); }
+.ab-faq .faq > button { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; padding: 22px 0; text-align: left; font-size: 18px; font-weight: 500; }
+.ab-faq .faq > button::after { content: '+'; flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); font-size: 20px; line-height: 1; }
+.ab-faq .faq-a { display: grid; grid-template-rows: 0fr; }
+.ab-faq .faq-a > div { overflow: hidden; }
+.ab-faq .faq.open .faq-a { grid-template-rows: 1fr; }
+.ab-faq .faq.open > button::after { content: '−'; background: var(--accent); color: var(--on-accent); }
+.ab-faq p { padding: 0 48px 22px 0; color: var(--text-2); line-height: 1.6; }
+.ab-cta { padding: 120px 0 64px; text-align: center; display: grid; justify-items: center; gap: 12px; }
+.ab-cta h2 { font-size: 40px; letter-spacing: -.02em; }
+.ab-cta p { color: var(--muted); margin-bottom: 12px; }
+@media (min-width: 900px) {
+  .ab-hero { padding: 120px 0 80px; }
+  .ab-hero h1 { font-size: 80px; }
+  .ab-hero p { font-size: 22px; }
+  .ab-photos { gap: 24px; }
+  .ab-photos img:nth-child(1) { margin-bottom: 40px; }
+  .ab-photos img:nth-child(3) { margin-bottom: 20px; }
+  .ab-part { padding-top: 160px; }
+  .ab-text { font-size: 48px; }
+  .ab-faq { padding-top: 160px; }
+  .ab-faq .faq > button { font-size: 20px; }
+  .ab-cta h2 { font-size: 64px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ab-hero > * { animation: rise-soft .7s var(--ease) backwards; }
+  .ab-hero > :nth-child(3) { animation-delay: .08s; } .ab-hero > :nth-child(4) { animation-delay: .16s; } .ab-hero > :nth-child(5) { animation-delay: .24s; }
+  .ab-photos img { opacity: 0; transform: translateY(32px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .ab-photos.in img { opacity: 1; transform: none; }
+  .ab-photos.in img:nth-child(2) { transition-delay: .1s; } .ab-photos.in img:nth-child(3) { transition-delay: .2s; }
+  .ab-faq .faq-a { transition: grid-template-rows .32s var(--ease); }
+  .ab-faq .faq.open > button::after { transform: rotate(180deg); }
+  .ab-faq .faq > button::after { transition: transform .32s var(--ease), background-color .2s; }
+}
