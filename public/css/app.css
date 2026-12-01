@@ -1027,3 +1027,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   .ab-faq .faq.open > button::after { transform: rotate(180deg); }
   .ab-faq .faq > button::after { transition: transform .32s var(--ease), background-color .2s; }
 }
+
+/* кнопка «Подать»: лёгкий градиент в пределах фиолетового */
+.head .head-post, .tab-new span { background-image: linear-gradient(135deg, #a98bff, #8461f5); }
+.head .head-post:active { background-image: linear-gradient(135deg, #9a7bf5, #7852ea); }
