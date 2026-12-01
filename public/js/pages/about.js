@@ -100,7 +100,7 @@ export default function about({ root }) {
         </div>
         <div class="ah-art" aria-hidden="true">
           <img class="ah-logo" src="/img/logo-big.webp" alt="" width="72" height="72">
-          ${x.shown.map(([name, price, city], i) => `<div class="ah-card c${i + 1}"><div class="ah-pic">${icon(['cat_clothes', 'cat_electronics', 'cat_home_garden'][i])}</div><b>${esc(name)}</b><strong>${esc(price)}</strong><small>${icon('pin')}${esc(city)}</small></div>`).join('')}
+          ${x.shown.map(([name, price, city], i) => `<div class="ah-card c${i + 1}"><div class="ah-pic"><img src="/img/about-${['jacket', 'phone', 'sofa'][i]}.webp" alt="" loading="lazy"></div><b>${esc(name)}</b><strong>${esc(price)}</strong><small>${icon('pin')}${esc(city)}</small></div>`).join('')}
           <div class="ah-toast">${icon('chat')}<span><b>${esc(x.toast[0])}</b>${esc(x.toast[1])}</span></div>
           <div class="ah-chip">${icon('shield')}${esc(x.checked)}</div>
         </div>

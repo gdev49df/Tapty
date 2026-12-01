@@ -1001,10 +1001,10 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   .ah-art { height: 460px; }
   .ah-card { width: 184px; }
   .ah-pic { height: 120px; }
-  .ah-art { height: 480px; }
+  .ah-art { height: 520px; }
   .ah-card.c1 { left: 2%; top: 64px; }
-  .ah-card.c2 { right: 2%; top: 96px; }
-  .ah-card.c3 { left: 40%; top: 250px; }
+  .ah-card.c2 { right: 2%; top: 56px; }
+  .ah-card.c3 { left: 40%; top: 290px; }
   .ah-chip { right: auto; left: 0; top: 8px; bottom: auto; }
   .ah-logo { right: 8%; top: 0; }
   .ah-toast { bottom: 10px; }
@@ -1019,3 +1019,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
   .ah-card.c2 { right: 2%; top: 36px; }
   .ah-logo { right: 38%; top: 0; width: 56px; height: 56px; }
 }
+.ah-pic { overflow: hidden; background: #f1f1f4; }
+.ah-pic img { width: 100%; height: 100%; object-fit: cover; }
+.ah-card.c2 .ah-pic img { object-fit: contain; }
+.ah-card.c3 .ah-pic img { object-fit: contain; }
