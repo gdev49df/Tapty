@@ -7,7 +7,7 @@ import { icon } from '../icons.js';
 import { label, t } from '../i18n.js';
 import { compress } from '../images.js';
 import { store } from '../store.js';
-import { $, emptyState, errorText, esc, phoneText, toast } from '../ui.js';
+import { $, cityName, emptyState, errorText, esc, initial, phoneText, toast } from '../ui.js';
 
 const AGREE = ['agreeOffer', 'agreeShop'];
 
@@ -59,8 +59,12 @@ export default async function myShop({ root, alive, back, rerender }) {
 
   root.insertAdjacentHTML(
     'beforeend',
-    `<div class="narrow shop-form">
-      ${state}
+    `<div class="shop-edit">
+      <aside class="shop-side">
+        <div class="sp" aria-label="${esc(t('shopPreview'))}"></div>
+        ${state}
+      </aside>
+      <div class="shop-form">
       <form class="form" novalidate>
         <fieldset data-field="logo"><legend>${esc(t('shopLogo'))}</legend>
           <div class="uploader"></div>
@@ -83,6 +87,7 @@ export default async function myShop({ root, alive, back, rerender }) {
         <button class="btn wide submit">${esc(submitText)}</button>
         ${shop ? `<button type="button" class="btn ghost wide delete-ad" data-delete>${icon('trash')}<span>${esc(t(locked ? 'shopRemove' : 'shopWithdraw'))}</span></button>` : ''}
       </form>
+      </div>
     </div>`
   );
 
@@ -102,15 +107,34 @@ export default async function myShop({ root, alive, back, rerender }) {
   let logo = values.logo;
   let preview = logo ? `/p/${logo}/t` : '';
   let uploading = false;
+
+  // Так магазин выглядит для покупателей; карточка слева меняется по мере ввода.
+  const card = $('.sp', root);
+  const drawCard = () => {
+    const v = (n) => field(n).value.trim();
+    const name = v('name');
+    const where = [cityName(v('city')), v('address')].filter(Boolean).join(', ');
+    const row = (ic, text) => (text ? `<li>${icon(ic)}<span>${esc(text)}</span></li>` : '');
+    card.innerHTML = `<div class="sp-banner"></div>
+      <div class="sp-body">
+        <span class="sp-logo">${preview ? `<img src="${preview}" alt="">` : name ? initial(name) : icon('store')}</span>
+        <h2>${esc(name || t('shopName'))}</h2>
+        ${v('about') ? `<p class="sp-about">${esc(v('about'))}</p>` : ''}
+        <ul class="sp-meta">${row('pin', where)}${row('clock', v('hours'))}${row('phone', v('phone'))}</ul>
+      </div>`;
+  };
   const uploader = $('.uploader', form);
   const fileInput = $('input[type="file"]', form);
   const drawLogo = () => {
+    if (card) drawCard();
     uploader.innerHTML = preview
       ? `<figure class="thumb${uploading ? ' busy' : ''}"><img src="${preview}" alt="">
           ${uploading ? '' : `<button type="button" class="drop" data-drop aria-label="${esc(t('removePhoto'))}">${icon('close')}</button>`}</figure>`
       : `<button type="button" class="thumb add">${icon('camera')}<span>${esc(t('addPhoto'))}</span></button>`;
   };
   drawLogo();
+  form.addEventListener('input', drawCard);
+  form.addEventListener('change', drawCard);
   uploader.addEventListener('click', (e) => {
     if (e.target.closest('.add')) return fileInput.click();
     if (!e.target.closest('[data-drop]')) return;

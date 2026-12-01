@@ -1134,3 +1134,26 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .cond-badge { left: 10px; top: 10px; max-width: calc(100% - 20px); padding: 3px 10px; border-radius: 999px; }
 .card-photo { isolation: isolate; }
 .card-photo img { border-radius: inherit; }
+
+/* ---------- Мой магазин: слева вид для покупателей, справа настройки ---------- */
+.shop-edit { display: flex; flex-direction: column; gap: 20px; max-width: 1040px; margin: 0 auto; }
+.shop-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sp { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); }
+.sp-banner { height: 96px; background: linear-gradient(135deg, var(--accent), #6f4de0); }
+.sp-body { display: flex; flex-direction: column; gap: 8px; padding: 0 20px 20px; }
+.sp-logo { display: grid; place-items: center; width: 80px; height: 80px; margin-top: -40px; overflow: hidden; border: 4px solid var(--surface); border-radius: var(--r-l); background: var(--surface-2); font-size: 32px; font-weight: 600; color: var(--muted); }
+.sp-logo img { width: 100%; height: 100%; object-fit: cover; }
+.sp-logo .i { width: 28px; height: 28px; }
+.sp-body h2 { font-size: 20px; overflow-wrap: anywhere; }
+.sp-about { color: var(--text-2); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sp-meta { display: flex; flex-direction: column; gap: 6px; color: var(--text-2); font-size: 14px; }
+.sp-meta:empty { display: none; }
+.sp-meta li { display: flex; gap: 8px; align-items: flex-start; overflow-wrap: anywhere; }
+.sp-meta .i { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--muted); }
+@media (min-width: 900px) {
+  .shop-edit { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .shop-side { position: sticky; top: 100px; }
+  .shop-edit .shop-form { max-width: 620px; }
+}
+.page-head:has(+ .shop-edit) { max-width: 1040px; }
+.shop-edit .uploader .thumb { width: 96px; height: 96px; }
