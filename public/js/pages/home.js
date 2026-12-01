@@ -10,6 +10,8 @@ import { $, $$, closeSheet, emptyState, esc, feed, sheet } from '../ui.js';
 let cache = null;
 
 // Четыре категории на виду, остальные открываются плиткой «Другое».
+// Большой блок «Находите нужное…» над категориями: выключен, включается одной буквой.
+const SHOW_HERO = false;
 const MAIN = ['clothes', 'electronics', 'transport', 'realty'];
 const art = (id) => `<span>${icon('cat_' + id)}</span>`;
 
@@ -27,10 +29,14 @@ export default function home({ root, alive, onLeave, restored }) {
 
   root.innerHTML = `
     <section class="banners" hidden></section>
-    <section class="hero" ${cat ? 'hidden' : ''}>
+    ${
+      SHOW_HERO
+        ? `<section class="hero" ${cat ? 'hidden' : ''}>
       <div><h1>${esc(t('heroTitle'))}</h1><p>${esc(t('heroText'))}</p></div>
       <a class="btn hero-cta" href="/new">${icon('plus')}${esc(t('postAd'))}</a>
-    </section>
+    </section>`
+        : ''
+    }
     <div class="cats" role="group" aria-label="${esc(t('category'))}">
       ${main.map((c) => tile(c, cat)).join('')}
       <button class="cat" data-more aria-haspopup="dialog" aria-current="${hidden(cat)}">${art('other')}${esc(label(CATEGORIES.find((c) => c.id === 'other')))}</button>
@@ -110,7 +116,8 @@ export default function home({ root, alive, onLeave, restored }) {
     cache = { city, cat: value, state: { items: [], next: 0 } };
     $$('[data-cat]', cats).forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === value));
     $('[data-more]', cats).setAttribute('aria-current', hidden(value));
-    $('.hero', root).hidden = Boolean(value);
+    const hero = $('.hero', root);
+    if (hero) hero.hidden = Boolean(value);
     recent.hidden = Boolean(value) || !recent.childElementCount;
     start();
   };
