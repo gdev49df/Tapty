@@ -983,9 +983,9 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 :root[data-theme='dark'] .about-hero h1 em { background-image: linear-gradient(90deg, #9474fc, #cdbdff); }
 
 /* ---------- «О tapty» ---------- */
-.ab { max-width: 1100px; margin: 0 auto; padding: 16px 0 24px; }
+.ab { max-width: 1100px; margin: 0 auto; padding: 32px 0 24px; }
 .ab-label { display: block; margin-bottom: 20px; color: var(--muted); font-size: 14px; font-weight: 500; }
-.ab-hero { position: relative; padding: 40px 0 24px; }
+.ab-hero { position: relative; padding: 56px 0 24px; }
 .ab-hero::before { content: ''; position: absolute; inset: 0 auto auto -10%; width: 60%; height: 100%; background: radial-gradient(closest-side, rgba(148, 116, 252, .22), transparent); pointer-events: none; }
 .ab-hero > * { position: relative; }
 .ab-hero h1 { font-size: 44px; line-height: 1.04; letter-spacing: -.025em; }
@@ -1011,7 +1011,7 @@ body[data-page='item'] #toast { bottom: calc(var(--safe-b) + 96px); }
 .ab-cta h2 { font-size: 40px; letter-spacing: -.02em; }
 .ab-cta p { color: var(--muted); margin-bottom: 12px; }
 @media (min-width: 900px) {
-  .ab-hero { padding: 72px 0 32px; }
+  .ab-hero { padding: 104px 0 32px; }
   .ab-hero h1 { font-size: 80px; }
   .ab-hero p { font-size: 22px; }
   .ab-part { padding-top: 64px; }
