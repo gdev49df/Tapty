@@ -75,10 +75,13 @@ export function warnings(messages) {
   const last = new Map();
   for (const m of messages) {
     if (m.mine || m.kind || m.photo) continue;
-    for (const kind of risks(m.text)) last.set(kind, m.id);
+    const found = risks(m.text);
+    // что простые правила не заметили, могла заметить нейросеть (она проверяет на сервере)
+    if (!found.length && m.risk) found.push(m.risk);
+    for (const kind of found) last.set(kind, m.id);
   }
   const byMessage = new Map();
-  for (const kind of ['code', 'card', 'money', 'link', 'away']) {
+  for (const kind of ['code', 'card', 'money', 'link', 'away', 'other']) {
     if (!last.has(kind)) continue;
     const id = last.get(kind);
     byMessage.set(id, [...(byMessage.get(id) || []), kind]);

@@ -9,7 +9,7 @@ import { askDeleteChat } from '../dialogs.js';
 import { inboxFrame, mountList } from '../inbox.js';
 import { reviewForm } from '../reviews.js';
 import { refreshUnread } from '../unread.js';
-import { warnings } from '../safety.js';
+import { risks, warnings } from '../safety.js';
 import { openViewer } from '../viewer.js';
 import { $, $$, catName, dateText, emptyState, errorText, esc, initial, money, priceText, priceWords, sheet, timeText, toast } from '../ui.js';
 
@@ -148,6 +148,7 @@ export default async function chatPage({ root, params, alive, back, go, rerender
       })
       .join('');
     messages.forEach((m) => shown.add(m.id));
+    scan();
     firstDraw = false;
     $$('[data-photo]', list).forEach(async (button) => {
       try {
@@ -316,6 +317,23 @@ export default async function chatPage({ root, params, alive, back, go, rerender
         },
       });
     });
+  }
+
+  // Сообщения собеседника, в которых простые правила ничего не нашли, проверяет нейросеть на сервере.
+  const asked = new Set();
+  async function scan() {
+    for (const m of messages) {
+      if (!alive()) return;
+      if (m.mine || m.kind || m.photo || m.risk !== null || asked.has(m.id) || m.text.length < 6 || risks(m.text).length) continue;
+      asked.add(m.id);
+      try {
+        const { risk } = await api(`/chats/${id}/check`, { method: 'POST', body: { message: m.id } });
+        m.risk = risk;
+        if (risk && alive()) draw();
+      } catch {
+        /* проверка — подсказка; без неё чат работает как обычно */
+      }
+    }
   }
 
   function add(fresh) {

@@ -186,6 +186,8 @@ const COLUMNS = {
   messages: {
     photo: "TEXT NOT NULL DEFAULT ''",
     kind: "TEXT NOT NULL DEFAULT ''",
+    // проверка нейросетью: NULL — не проверялось, '' — всё в порядке, иначе вид обмана
+    risk: 'TEXT',
     amount: 'INTEGER NOT NULL DEFAULT 0',
     state: "TEXT NOT NULL DEFAULT ''",
   },

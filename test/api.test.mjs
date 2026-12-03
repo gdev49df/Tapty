@@ -1831,6 +1831,27 @@ try {
     assert.equal(page.seller.city, 'astana');
   });
 
+  await test('чат: проверка сообщения нейросетью', async () => {
+    const seller = await signUp('Продавец ИИ', { ip: '198.51.100.90' });
+    const buyer = await signUp('Покупатель ИИ', { ip: '198.51.100.91' });
+    const ad = await call('/api/listings', { token: seller, method: 'POST', body: listing({ title: 'Лыжи для проверки', phone: '8 (777) 555-01-41' }), headers: { 'cf-connecting-ip': '198.51.100.90' } });
+    assert.equal(ad.status, 201, JSON.stringify(ad.data));
+    const chatId = (await call(`/api/listings/${ad.data.id}/chat`, { token: buyer, method: 'POST', body: { text: 'Здравствуйте, ещё продаётся?' }, headers: { 'cf-connecting-ip': '198.51.100.91' } })).data.chat;
+    const reply = await call(`/api/chats/${chatId}`, { token: seller, method: 'POST', body: { text: 'Да, продаётся, приезжайте' }, headers: { 'cf-connecting-ip': '198.51.100.90' } });
+    const id = reply.data.message?.id ?? reply.data.id;
+    assert.ok(id, JSON.stringify(reply.data));
+    assert.equal((await call(`/api/chats/${chatId}/check`, { method: 'POST', body: { message: id } })).status, 401);
+    // своё сообщение не проверяется
+    assert.equal((await call(`/api/chats/${chatId}/check`, { token: seller, method: 'POST', body: { message: id }, headers: { 'cf-connecting-ip': '198.51.100.90' } })).status, 404);
+    assert.equal((await call(`/api/chats/${chatId}/check`, { token: buyer, method: 'POST', body: { message: 'x' }, headers: { 'cf-connecting-ip': '198.51.100.91' } })).status, 400);
+    // без нейросети в тестах ответ спокойный, а сообщение остаётся непроверенным
+    const ok = await call(`/api/chats/${chatId}/check`, { token: buyer, method: 'POST', body: { message: id }, headers: { 'cf-connecting-ip': '198.51.100.91' } });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.data.risk, '');
+    const open = (await call(`/api/chats/${chatId}`, { token: buyer, headers: { 'cf-connecting-ip': '198.51.100.91' } })).data;
+    assert.ok(open.messages.every((m) => 'risk' in m));
+  });
+
   await test('push: подписка, шифрование, выключатель, отзыв подписки', async () => {
     // устройство подписчика: свои ключи, как у браузера
     const device = createECDH('prime256v1');

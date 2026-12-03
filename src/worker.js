@@ -116,8 +116,9 @@ async function api(request, env, ctx, url) {
   if (method === 'POST' && (m = /^\/chats\/(\d{1,12})\/offers\/(\d{1,12})$/.exec(path))) {
     return chat.answerOffer(request, env, Number(m[1]), Number(m[2]), who);
   }
-  if ((m = /^\/chats\/(\d{1,12})\/(photo|block|complaint|pin)$/.exec(path))) {
+  if ((m = /^\/chats\/(\d{1,12})\/(photo|block|complaint|pin|check)$/.exec(path))) {
     const id = Number(m[1]);
+    if (m[2] === 'check' && method === 'POST') return chat.checkMessage(request, env, id, who);
     if (m[2] === 'photo' && method === 'POST') return chat.sendPhoto(request, env, id, who);
     if (m[2] === 'complaint' && method === 'POST') {
       const res = await chat.complain(request, env, id, who);
