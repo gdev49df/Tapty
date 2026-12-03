@@ -52,21 +52,36 @@ const MONEY = [
 
 // Зовут продолжить вне сайта: в WhatsApp, Telegram и другие мессенджеры.
 const APP = '(?:ватсап|вотсап|вацап|ватцап|уатсап|whats\\s?app|телег|telegram|вайбер|viber|тг)\\p{L}*';
+const NAME = '(?:ватсап|вотсап|вацап|ватцап|уатсап|whats\\s?app|телеграм|telegram|вайбер|viber)\\p{L}*';
 const AWAY = [
+  // мессенджер назван без «в»: «а если телеграм?», «давай вотсап», но не вопрос «ватсап есть у вас на фото?»
+  at(`(?:если|давай|давайте|лучше|может|пиши|напиши|тогда|мой|мне|ну|или|а)\\s+${NAME}`),
+  new RegExp(`^\\s*${NAME}[\\s?!.]*$`, 'iu'),
   at(`(?:в|на|через)\\s+${APP}`),
   at(`${APP}\\s*[:\\-]?\\s*\\+?\\d`),
   at('(?:ватсап|вотсап|вацап|whatsapp|телеграм|telegram)(?:қа|ке|ға|ге)\\p{L}*\\s+(?:жаз|жаз[ыі]ң|өт|шық)'),
 ];
 
+// Обход правил буквами-двойниками: «teлеграm» с латинскими t, e, m среди кириллицы.
+// Слово приводится целиком к кириллице и целиком к латинице, правила читают оба вида.
+const PAIRS = ['aа', 'cс', 'eе', 'oо', 'pр', 'xх', 'yу', 'kк', 'mм', 'tт', 'hн', 'bв', 'iи'];
+const TO_CYR = Object.fromEntries(PAIRS.map((p) => [p[0], p[1]]));
+const TO_LAT = Object.fromEntries(PAIRS.map((p) => [p[1], p[0]]));
+// Меняются только слова, где смешаны обе азбуки: целое русское «в» или английское «in» трогать нельзя.
+const MIXED = (w) => /\p{Script=Latin}/u.test(w) && /\p{Script=Cyrillic}/u.test(w);
+const swap = (text, map) => text.replace(/[\p{L}]+/gu, (w) => (MIXED(w) ? w.replace(/./gu, (c) => map[c.toLowerCase()] ?? c) : w));
+
 export function risks(text) {
   const value = String(text || '');
-  const asked = value.replace(DENIED, ' ');
+  const plain = value.replace(/[\u200b-\u200d\u00ad]/g, '');
+  const variants = [plain, swap(plain, TO_CYR), swap(plain, TO_LAT)];
+  const asked = variants.map((v) => v.replace(DENIED, ' '));
   return [
-    CODE.some((re) => re.test(value)) && 'code',
+    variants.some((v) => CODE.some((re) => re.test(v))) && 'code',
     hasCard(value) && 'card',
-    MONEY.some((re) => re.test(asked)) && 'money',
+    asked.some((v) => MONEY.some((re) => re.test(v))) && 'money',
     badLink(value) && 'link',
-    AWAY.some((re) => re.test(value)) && 'away',
+    variants.some((v) => AWAY.some((re) => re.test(v))) && 'away',
   ].filter(Boolean);
 }
 
