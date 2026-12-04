@@ -11,6 +11,6 @@
     "audit": "npm audit"
   },
   "devDependencies": {
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.169.1"
   }
 }
